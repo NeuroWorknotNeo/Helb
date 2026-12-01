@@ -4,48 +4,56 @@
 \hintstitle{Polynomials -- 7. Interpolation and finite differences}{Homework}
 
 \problem{1}
-\hint{1} Write $f$ in Newton's form $f(x)=\sum_k\Delta^kf(0)\binom xk$ (both sides have degree $\le\deg f$ and agree at $0,1,\dots,\deg f$). If $f$ is integer-valued, each $\Delta^kf(0)$ is an integer combination of the values $f(0),\dots,f(k)$.
-\hint{2} Examples: $\binom xn=\frac{x(x-1)\cdots(x-n+1)}{n!}$ is integer-valued of degree $n$ with leading coefficient $1/n!\notin\mathbb{Z}$ for every $n\ge2$; e.g.\ $\binom x2=\frac{x^2}2-\frac x2$. (The constant term $f(0)$ is always an integer.)
+\hint{1} Both sides are linear in $P$, so it is enough to test $P=x^n$. Show that the identity for all $P$ is equivalent to $b_0=1$ and $\sum_{k=1}^{n}\binom nk\,k!\,b_k=1$ for every $n\ge1$. This system is triangular, which already gives uniqueness and existence.
+\hint{2} Put $c_k=k!\,b_k$ for $k\ge1$ and $c_0=0$. Then $\sum_{k=0}^n\binom nk c_k=a_n$ with $a_0=0$, $a_n=1$ for $n\ge1$, so $c$ is recovered by inverting Newton's form (the alternating sum identity): $c_k=\sum_{j=0}^k(-1)^{k-j}\binom kja_j=\sum_{j=1}^k(-1)^{k-j}\binom kj=(1-1)^k-(-1)^k=(-1)^{k+1}$.
+\hint{3} Answer: $b_0=1$ and $b_k=\frac{(-1)^{k+1}}{k!}$ for $k\ge1$. A one-line check: Taylor's formula at the point $x$ gives $P(0)=\sum_{k\ge0}\frac{P^{(k)}(x)}{k!}(-x)^k$, which is exactly $P(x)=P(0)+\sum_{k\ge1}\frac{(-1)^{k+1}}{k!}x^kP^{(k)}(x)$.
 
 \problem{2}
-\hint{1} Put $m=\lfloor n/k\rfloor$ and $r=n-km\in\{0,\dots,k-1\}$. Find a polynomial identity in $n$ and $m$ that holds because $r$ is one of $0,\dots,k-1$.
-\hint{2} $\prod_{j=0}^{k-1}(n-km-j)=0$, since one factor is $r-r$. Expanded in powers of $m$, this is $(-k)^km^k+\sum_{i<k}Q_i(n)m^i=0$ with polynomials $Q_i$; divide by $-(-k)^k$.
+\hint{1} Try coefficients $a_{ij}\in\{0,1\}$ only: an alternating sum over all subsets $S\subseteq\{1,\dots,n\}$ of $\bigl(\sum_{i\in S}x_i\bigr)^n$. In one variable this is the identity $\Delta^n x^n=n!$, i.e.\ $\sum_j(-1)^{n-j}\binom nj j^n=n!$.
+\hint{2} Claim: $\sum_{S}(-1)^{n-|S|}\bigl(\sum_{i\in S}x_i\bigr)^n=n!\,x_1x_2\cdots x_n$. Expand every power into monomials. A monomial whose set of variables is $T$ occurs, always with the same coefficient, exactly in the terms with $S\supseteq T$, and $\sum_{S\supseteq T}(-1)^{n-|S|}=(1-1)^{n-|T|}=0$ unless $T=\{1,\dots,n\}$.
+\hint{3} The only monomial of degree $n$ containing all $n$ variables is $x_1\cdots x_n$; it occurs only for $S=\{1,\dots,n\}$, with multinomial coefficient $n!$. So $N=2^n$ and $c_S=(-1)^{n-|S|}/n!$ work.
 
 \problem{3}
-\hint{1} Write $g_n=\sum_jc_{n,j}x^j$. The rule says $c_{n+1,j}=c_{n,j-1}+c_{n,j+1}$, except that nothing is carried to exponent $-1$. Interpret $c_{n,j}$ as a number of lattice paths.
-\hint{2} $c_{n,j}$ counts walks of $n$ steps $\pm1$ from $0$ to $j$ that never go below $0$. So $g_n(0)$ is the number of Dyck paths of length $n$: $0$ for odd $n$ and the Catalan number $C_{n/2}$ for even $n$.
-\hint{3} Answer: $g_{15}(0)=0$ and $g_{16}(0)=C_8=\frac1{9}\binom{16}8=1430$.
+\hint{1} The answer is no. It suffices to find, for any given $x_1<\dots<x_{2n}$, two different polynomials of degree $n$ with the same multiset of values at these points. Try $P$ and $-P$, where the values come in pairs $\{v,-v\}$.
+\hint{2} The conditions $P(x_{2i-1})+P(x_{2i})=0$, $i=1,\dots,n$, are $n$ homogeneous linear equations in the $n+1$ coefficients of a polynomial of degree at most $n$, so there is a non-zero solution $P$.
+\hint{3} Such a $P$ has a root in each of the $n$ disjoint segments $[x_{2i-1},x_{2i}]$ (intermediate value theorem), hence $\deg P=n$. The pair of values of $P$ at $x_{2i-1},x_{2i}$ is $\{v_i,-v_i\}$, and the pair for $Q=-P$ is the same, so $P\ne Q$ produce the same blackboard.
 
 \problem{4}
-\hint{1} All differences of $2^k$ equal $2^k$ again, so $\Delta^j(2^k)\big|_{k=0}=1$. Write $f$ in Newton's form.
-\hint{2} $f(x)=\sum_{j=0}^n\binom xj$. Then $f(n+1)=\sum_{j\le n}\binom{n+1}j=2^{n+1}-1$ and $f(n+2)=\sum_{j\le n}\binom{n+2}j=2^{n+2}-n-3$. In terms of differences: $f$ agrees with $2^k$ except that its $(n+1)$-st difference is $0$ instead of $1$.
+\hint{1} For a polynomial $P$ the sum $S(n)=\sum_{k=1}^nP(2k-1)$ is a polynomial in $n$ of degree $\deg P+1$ with $S(0)=0$: it is the solution of $S(n)-S(n-1)=P(2n-1)$, $S(0)=0$. Hence $T\colon P(x)\mapsto S(x)/x$ is a linear map of the space $\mathbb R[x]_{\le d}$ into itself, and we are looking for eigenvectors $TP=\lambda P$.
+\hint{2} If $P=ax^d+\dots$, then $S(n)=\frac{a2^d}{d+1}n^{d+1}+\dots$. So $T$ is triangular in the basis $1,x,\dots,x^d$ with diagonal entries $\lambda_j=\frac{2^j}{j+1}$, and an eigenvector of degree $d$ has eigenvalue $\lambda_d$.
+\hint{3} $\lambda_0=\lambda_1=1<\lambda_2<\lambda_3<\cdots$, because $\lambda_{j+1}/\lambda_j=\frac{2(j+1)}{j+2}>1$ for $j\ge1$. For $d\ge2$ the number $\lambda_d$ occurs once on the diagonal of $T$ on $\mathbb R[x]_{\le d}$, so $T-\lambda_d$ is singular there and its kernel contains a polynomial, necessarily of degree $d$; for $\lambda=1$ take $P=1$. Answer: $\lambda\in\bigl\{\frac{2^d}{d+1}:d=0,1,2,\dots\bigr\}=\{1,\frac43,2,\frac{16}5,\frac{16}3,\dots\}$.
+\hint{4} $\lambda=2$ only for $d=3$, and the eigenspace is one-dimensional. Since $\sum_{k=1}^n(2k-1)^3=n^2(2n^2-1)$ and $\sum_{k=1}^n(2k-1)=n^2$, the polynomial $x^3-x$ works. Answer for $\lambda=2$: $P(x)=c(x^3-x)$, $c\ne0$.
 
 \problem{5}
-\hint{1} Bound $\max_{[0,1]}|P|$ from below by an integral that is a positive rational number with controlled denominator. Try $\int_0^1P(x)^{2m}\,dx$ for large $m$.
-\hint{2} $\int_0^1P^{2m}$ is positive and a sum of terms (integer)$/(j+1)$ with $j\le2mn$, hence at least $1/\operatorname{lcm}(1,\dots,2mn+1)=e^{-\psi(2mn+1)}$, where $\psi$ is Chebyshev's function. So $\max_{[0,1]}|P|\ge\exp\bigl(-\psi(2mn+1)/(2m)\bigr)$ for every $m$.
-\hint{3} Let $m\to\infty$: since $\psi(N)/N\to1$ (prime number theorem; in fact $\liminf\psi(N)/N\le1$ suffices, which follows from Mertens' estimate $\sum_{j\le N}\Lambda(j)/j=\ln N+O(1)$), the right-hand side gets arbitrarily close to $e^{-n}$ along a subsequence, hence $\max|P|\ge e^{-n}$.
+\hint{1} Let $f(x)=x^c$. For every integer $k\ge0$ the numbers $\Delta^kf(n)=\sum_j(-1)^{k-j}\binom kjf(n+j)$ are integers. Choose an integer $k\ge0$ with $k>c$ and show that $\Delta^kf(n)\to0$ as $n\to\infty$. (For $c<0$ take $k=0$: then $n^c\to0$, which is impossible for positive integers; so $c\ge0$.)
+\hint{2} Prove by induction that $\Delta^kg(x)=\int_0^1\!\!\cdots\!\int_0^1g^{(k)}(x+t_1+\dots+t_k)\,dt_1\cdots dt_k$ (start from $\Delta g(x)=\int_0^1g'(x+t)\,dt$ and use that $\Delta$ commutes with $\frac d{dx}$). Hence $|\Delta^kf(n)|\le|c(c-1)\cdots(c-k+1)|\,n^{c-k}\to0$.
+\hint{3} So $\Delta^kf(n)=0$ for all $n\ge N$. By Newton's form started at $N$, the numbers $n^c$, $n\ge N$, are the values of a polynomial $Q$ of degree less than $k$; $Q\ne0$, and $n^c/n^{\deg Q}$ tends to the leading coefficient of $Q$, which is non-zero. Hence $c=\deg Q$ is a non-negative integer.
 
 \problem{6}
-\hint{1} Forward difference formula: $f(x)=\sum_k\Delta^kf(0)\binom xk$, proved by checking both sides agree at $x=0,\dots,\deg f$ (or by $E^x=(I+\Delta)^x$ on integers). Combine with $\sum_{k=0}^{m}\binom kj=\binom{m+1}{j+1}$.
-\hint{2} $k^3=6\binom k3+6\binom k2+\binom k1$ (differences of $k^3$ at $0$: $0,1,6,6$), so $\sum_{k=1}^mk^3=6\binom{m+1}4+6\binom{m+1}3+\binom{m+1}2=\bigl(\frac{m(m+1)}2\bigr)^2$. Also $k(k+1)(k+2)=6\binom{k+2}3$, so the second sum is $6\binom{m+3}4=\frac{m(m+1)(m+2)(m+3)}4$.
+\hint{1} The polynomial $p(x)+p(1-x)$ does not change under $x\mapsto x+1$, so it is constant. With $r(t)=p(t)-p(0)$ and $r(1)=r(0)+0^{100}=0$ this gives $r(1-t)=-r(t)$, hence $r(0)=r(\frac12)=r(1)=0$ and $p(1-t)-p(t)=-2r(t)$. It remains to prove $r<0$ on $(0,\frac12)$.
+\hint{2} Embed $r$ in a family: let $r_j$ be the polynomial with $r_j(x+1)-r_j(x)=x^{2j}$ and $r_j(0)=0$, so $r=r_{50}$, and every $r_j$ with $j\ge1$ is odd about $\frac12$ by Hint 1. The polynomial $r_j''-2j(2j-1)r_{j-1}$ has zero difference, so it is constant; for $j\ge2$ it is also odd about $\frac12$, hence zero: $r_j''=2j(2j-1)r_{j-1}$.
+\hint{3} $r_1(t)=\frac{t^3}3-\frac{t^2}2+\frac t6=\frac13t\bigl(t-\frac12\bigr)(t-1)>0$ on $(0,\frac12)$. If $r_{j-1}$ has a constant sign on $(0,\frac12)$, then $r_j$ is strictly convex or strictly concave on $[0,\frac12]$ and vanishes at both ends, so it has the opposite sign inside. Thus $(-1)^{j+1}r_j>0$ on $(0,\frac12)$; in particular $r_{50}<0$ there, and $p(1-t)-p(t)=-2r_{50}(t)\ge0$.
 
 \problem{7}
-\hint{1} $P(x)-7=(x-a_1)(x-a_2)(x-a_3)(x-a_4)Q(x)$ with $Q\in\mathbb{Z}[x]$.
-\hint{2} If $P(k)=14$, then $k-a_1,\dots,k-a_4$ are four distinct integers whose product divides $7$. The only divisors of $7$ are $\pm1,\pm7$, and the product of four distinct ones is $49$, which does not divide $7$.
-\hint{3} General statement: if $P\in\mathbb{Z}[x]$ takes the value $c$ at four (or more) distinct integers, then $P(k)-c$ is never $\pm1$ or $\pm$ a prime (more generally, $P(k)-c$ is divisible by a product of four distinct nonzero integers).
+\hint{1} $P(x)=tx$ is a solution for every real $t$. Multiply the equation by $x$ and put $Q(x)=xP(x+1)-(x+1)P(x)$, $A(x)=x^3-mx^2+1$, $B(x)=x^3+mx^2+1$. Using $(x+1)A+(x-1)B=2x(x^3-mx+1)$, check that the equation becomes $A(x)Q(x)=B(x)Q(x-1)$.
+\hint{2} If $Q\equiv0$, then $P(0)=0$ and $P(x)/x$ is $1$-periodic, so $P=tx$. If $Q\ne0$, compare the multisets of complex roots: $R\cup\{\text{roots of }A\}=(R+1)\cup\{\text{roots of }B\}$, where $R$ is the multiset of roots of $Q$. Split everything according to the classes $z+\mathbb Z$: in each class $A$ and $B$ have the same number of roots. In particular $A$ and $B$ have the same number of real roots.
+\hint{3} For an integer $a$ the cubic $x^3+ax^2+1$ has critical values $1$ and $1+\frac{4a^3}{27}$, so it has three real roots for $a\le-2$ and one for $a\ge-1$. As $A$ and $B$ correspond to $a=-m$ and $a=m$, we get $m=\pm1$. Then $\{A,B\}=\{x^3-x^2+1,\,x^3+x^2+1\}$, and the two real roots must differ by an integer. But the real root of $x^3-x^2+1$ lies in $(-1,-\frac12)$ (values $-1$ and $\frac58$ at the ends) and that of $x^3+x^2+1$ lies in $(-\frac32,-1)$ (values $-\frac18$ and $1$), so their difference lies in $(0,1)$. Answer: $P(x)=tx$, $t\in\mathbb R$.
 
 \problem{8}
-\hint{1} Vandermonde: $\det(x_i^{j})$ is a polynomial in $x_n$ of degree $n$ (say $n+1$ nodes $x_0,\dots,x_n$) vanishing at $x_0,\dots,x_{n-1}$, so it equals the smaller Vandermonde determinant times $\prod_{i<n}(x_n-x_i)$; induct.
-\hint{2} The coefficient vector is $V^{-1}y$. By Cramer's rule each coefficient is $\det V_k/\det V$, where $V_k$ has entries in $[0,1]$ except one column equal to $y$, so $|\det V_k|\le(n+1)!\max|y_i|$, while $|\det V|=\prod_{i<j}|x_j-x_i|\ge\delta^{n(n+1)/2}$. So every coefficient is at most $(n+1)!\,\delta^{-n(n+1)/2}\max|y_i|$. (Some dependence on $\delta$ is unavoidable: the nodes $0,\delta$ with values $0,1$ give $x/\delta$.)
+\hint{1} If a polynomial $g$ has total degree less than $n$, then for every point $u$ the ``mixed difference'' vanishes: $\sum_{\varepsilon\in\{0,1\}^n}(-1)^{n-|\varepsilon|}g(u_1+\varepsilon_1,\dots,u_n+\varepsilon_n)=0$. Indeed, this is $\Delta_1\Delta_2\cdots\Delta_ng(u)$, the $\Delta_i$ commute, and every monomial misses some variable $x_i$ and is killed by $\Delta_i$.
+\hint{2} Suppose $\deg f<n$. Take $u_i\in\{0,\dots,m-2\}$ and $U=u_1+\dots+u_n$. Then $\varphi(j)=\lfloor(U+j)/m\rfloor$ satisfies $\Delta^n\varphi(0)=\sum_j(-1)^{n-j}\binom nj\varphi(j)=0$. But $\Delta\varphi(j)=1$ if $m\mid U+j+1$ and $0$ otherwise, so $\Delta^n\varphi(0)=\Delta^{n-1}(\Delta\varphi)(0)=\pm S_r$, where $S_r=\sum_{0\le j\le n-1,\ j\equiv r\ (\mathrm{mod}\ m)}(-1)^j\binom{n-1}j$ and $r\equiv-U-1$.
+\hint{3} If $m=2$, then $U=0$, $r=1$ and $S_1=-2^{n-2}\ne0$. If $m\ge3$, then $U$ runs over $0,1,\dots,n(m-2)\ge m-1$, so every residue $r$ occurs; and not all $S_r$ vanish, because $\sum_rS_r\omega^r=(1-\omega)^{n-1}\ne0$ for $\omega=e^{2\pi i/m}$. This contradiction shows $\deg f\ge n$.
 
 \problem{9}
-\hint{1} By Lagrange, $|P(x)|\le\sum_{k=0}^n|L_k(x)|$ with $L_k(x)=\prod_{j\ne k}\frac{x-j}{k-j}$ and $\prod_{j\ne k}|k-j|=k!\,(n-k)!$. It suffices to show $\prod_{j\ne k}|x-j|\le n!$ for $x\in[0,n]$; then the sum is at most $\sum_k\binom nk=2^n$.
-\hint{2} Let $x\in[m,m+1]$, $0\le m\le n-1$, and by symmetry $k\le m$. Bound $|x-j|\le j-m$ for $j>m$ and $|x-j|\le m+1-j$ for $j\le m$: the product is at most $(n-m)!\,(m+1)!/(m+1-k)\le(m+1)!\,(n-m)!$, and this is $\le n!$ because $\binom nm\ge m+1$.
-\hint{3} Sharpness: take $P(k)=(-1)^k$. Then $\Delta^nP=(-2)^n$, so the leading coefficient is $(-2)^n/n!$, and by Chebyshev a polynomial with leading coefficient $a$ has $\sup_{[0,n]}|P|\ge2|a|(n/4)^n$. This gives $\sup|P|\ge2(n/2)^n/n!$, which grows like $(e/2)^n/\sqrt n$.
+\hint{1} For $k\ge1$ we have $\log k=\int_0^\infty\frac{e^{-t}-e^{-kt}}t\,dt$: write $\frac{e^{-t}-e^{-kt}}t=\int_1^ke^{-st}\,ds$ and change the order of integration (the integrand is non-negative).
+\hint{2} Sum under the integral with the binomial theorem: $\sum_{k=1}^n(-1)^k\binom nk=-1$ and $\sum_{k=1}^n(-1)^k\binom nke^{-kt}=(1-e^{-t})^n-1$. Hence
+$S_n:=\sum_{k=1}^n(-1)^k\binom nk\log k=\int_0^\infty\frac{1-e^{-t}-(1-e^{-t})^n}t\,dt$.
+\hint{3} Put $g_n(t)=1-(1-e^{-t})^n\in[0,1]$. The parts $\int_0^1$ (the integrand lies in $[0,1]$) and $\int_1^\infty\frac{e^{-t}}t$ are bounded. For $t\ge2\log n$ we have $g_n\le ne^{-t}$, and for $1\le t\le\frac12\log n$ we have $1-g_n\le\exp(-ne^{-t})\le e^{-\sqrt n}$. Hence $\int_1^\infty\frac{g_n(t)}t\,dt=\log\log n+O(1)$, so $S_n=\log\log n+O(1)$ and the limit is $1$.
 
 \problem{10}
-\hint{1} Define $P[x_0,\dots,x_k]$ as the leading coefficient (of $x^k$) of the interpolating polynomial $L_k$ through $(x_i,P(x_i))$, $i\le k$. Reading off the $x^k$ coefficient of Lagrange's formula gives the stated symmetric formula; check it satisfies the recursion $P[x_0,\dots,x_k]=\frac{P[x_1,\dots,x_k]-P[x_0,\dots,x_{k-1}]}{x_k-x_0}$.
-\hint{2} Newton: $L_k-L_{k-1}$ has degree $\le k$ and vanishes at $x_0,\dots,x_{k-1}$, so it equals $P[x_0,\dots,x_k]\prod_{j<k}(x-x_j)$. Summing, $L_n(x)=\sum_{k\le n}P[x_0,\dots,x_k]\prod_{j<k}(x-x_j)$.
-\hint{3} If $\deg P=n$, the interpolant through $n+1$ nodes is $P$ itself, so its order-$n$ divided difference is the leading coefficient of $P$.
+\hint{1} Let $k=2015$ and $T(x)=\prod_{i=0}^n(x-ik)$. For a): $P(x)=T(x)$ and $Q(x)=T(x-1)$. On the $i$-th block the two lists of values differ only in $T((i-1)k)$ against $T(ik)$, and both are $0$.
+\hint{2} For b) let $P\ne Q$ be block-similar of degree $n$, $R=P-Q$, $S=P+Q$, and $Z_i=\{(i-1)k+1,\dots,ik\}$. Equal multisets give $\sum_{Z_i}R=0$ and $\sum_{Z_i}RS=\sum_{Z_i}(P^2-Q^2)=0$. For a polynomial $F$ let $\Sigma F(m)=\sum_{x=1}^mF(x)$, a polynomial with $F(x)=\Sigma F(x)-\Sigma F(x-1)$. Then $\Sigma R$ has degree at most $n+1$ and vanishes at $0,k,\dots,nk$, so $\Sigma R=\alpha T$ and $R=\alpha\bigl(T(x)-T(x-1)\bigr)$ with $\alpha\ne0$, $\deg R=n$.
+\hint{3} Likewise $\Sigma(RS)=TG$ with $\deg G=\deg S$, so $RS=T(x)\bigl(G(x)-G(x-1)\bigr)+G(x-1)\bigl(T(x)-T(x-1)\bigr)$. As $\gcd\bigl(T(x),T(x)-T(x-1)\bigr)=\gcd\bigl(T(x),T(x-1)\bigr)=1$, $R$ divides $G(x)-G(x-1)$, a polynomial of degree less than $n=\deg R$. Hence $G$ and therefore $S$ are constant: $P,Q=\beta\pm\frac\alpha2D$ with $D(x)=T(x)-T(x-1)$.
+\hint{4} So $D(1),\dots,D(k)$ is a permutation of $-D(1),\dots,-D(k)$. Since $D((i-1)k+1)=T((i-1)k+1)$ and $D(ik)=-T(ik-1)$ have opposite signs ($T$ has no roots between $(i-1)k$ and $ik$), $D$ has exactly one root in each block, so it changes sign exactly once on $Z_1$. Equally many positive and negative values with $k=2\ell+1$ force $D(\ell+1)=0$, i.e.\ $|T(\ell+1)|=|T(\ell)|$. But $\frac{|T(\ell+1)|}{|T(\ell)|}=\prod_{i=2}^n\frac{ik-\ell-1}{ik-\ell}<1$ because $n\ge2$.
 
 \end{document}
