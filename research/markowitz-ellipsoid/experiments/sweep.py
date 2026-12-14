@@ -78,6 +78,22 @@ def jobs_for(dataset: str, signal: str, groups: list[str], n: int):
                     add(f"{c}_ell_{shape}_k{k:g}", ell(base, shape, k, name=f"{c} ell-{shape} kappa={k:g}"))
         add("ew", None)
         add("basic", sp["basic"])
+    if "kappa_big" in groups:  # the best kappa of shapes I and D in context R is at the edge of the grid
+        for c, base in ctx.items():
+            for shape in ["I", "D"]:
+                for k in [48.0, 64.0]:
+                    add(f"{c}_ell_{shape}_k{k:g}", ell(base, shape, k, name=f"{c} ell-{shape} kappa={k:g}"))
+    if "matched" in groups:  # compare at (roughly) equal realised risk: prefix rm_ keeps them out of the families
+        for c, base in ctx.items():
+            for m in [1.0, 2.0, 4.0]:
+                for r in [0.05, 0.06]:
+                    add(f"{c}_rm_box_m{m:g}_r{r:g}",
+                        base.with_(name=f"{c} box rho x{m:g}, risk target {r:.0%}", rho_mult=m, risk_annual=r))
+            for shape in ["I", "D"]:
+                for k in [8.0, 16.0]:
+                    for r in [0.15, 0.20]:
+                        add(f"{c}_rm_ell_{shape}_k{k:g}_r{r:g}",
+                            ell(base, shape, k, risk_annual=r, name=f"{c} ell-{shape} kappa={k:g}, risk target {r:.0%}"))
     if "box" in groups:
         for c, base in ctx.items():
             for m in RHO_MULTS:

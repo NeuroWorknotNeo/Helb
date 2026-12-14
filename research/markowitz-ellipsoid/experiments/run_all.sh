@@ -14,3 +14,5 @@ for d in "sp100 synthetic" "sp100 synthetic0.05" "sp100 synthetic0.1" "sp100 mom
          "ftse100 synthetic" "ftse100 momentum" "nasdaq200 synthetic"; do
   python3 experiments/analyze.py $d
 done
+python3 experiments/sweep.py sp100 synthetic kappa_big matched   # added after the first look at the results
+python3 experiments/analyze.py sp100 synthetic

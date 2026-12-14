@@ -264,6 +264,12 @@ def main(dataset, signal):
             sel = [k for k in df.index if k.startswith(f"{ctx}_")]
             md += [f"## Контекст {ctx}: все прогоны\n", fmt_table(df.loc[sel], cols=(
                 "Return", "Volatility", "Sharpe", "Turnover", "MeanLeverage", "Drawdown", "EffN", "Cash", "SolveMs")), ""]
+    for ctx in ["R", "M"]:
+        sel = [k for k in df.index if k.startswith(f"{ctx}_rm_")]
+        if sel:
+            md += [f"## Контекст {ctx}: сравнение при выровненном риске (другой целевой риск)\n",
+                   fmt_table(df.loc[sel], cols=("Return", "Volatility", "Sharpe", "Turnover", "MeanLeverage",
+                                                "Drawdown", "EffN")), ""]
     # walk-forward selection of the radius and pairwise Sharpe tests
     for ctx in ["R", "M"]:
         fams = families_for(df, ctx)
