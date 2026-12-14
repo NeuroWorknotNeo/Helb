@@ -1,0 +1,4 @@
+data/cache/
+data/sp100/
+data/*.csv.gz
+__pycache__/

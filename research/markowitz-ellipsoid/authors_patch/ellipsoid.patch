@@ -1,0 +1,37 @@
+--- markowitz_original.py	2026-12-14 21:39:04.847822773 +0000
++++ markowitz.py	2026-12-14 21:39:04.875821088 +0000
+@@ -58,6 +58,11 @@
+     gamma_risk: float  # risk cost
+     gamma_leverage: float  # leverage cost
+     risk_target: float  # risk target as volatility
++    # --- added: shape of the uncertainty sets ---------------------------------
++    mean_set: str = "box"  # "box": |delta| <= rho ; "ellipsoid": delta^T Omega^-1 delta <= kappa^2
++    omega_half: np.ndarray | None = None  # (n_assets, n_assets) A with A^T A = Omega
++    kappa: float = 1.0  # radius of the ellipsoid
++    covariance_set: str = "box"  # "box": |Delta_ij| <= varrho s_i s_j ; "ellipsoid": ||D^-1 Delta D^-1||_F <= varrho
+ 
+ 
+ def markowitz(data: Data, param: Parameters) -> tuple[np.ndarray, float, cp.Problem]:
+@@ -76,14 +81,20 @@
+     factor_return = (data.F @ data.factor_mean).T @ w
+     idio_return = data.idio_mean @ w
+     mean_return = factor_return + idio_return + data.risk_free * c
+-    return_uncertainty = param.rho_mean @ cp.abs(w)
++    if param.mean_set == "box":
++        return_uncertainty = param.rho_mean @ cp.abs(w)
++    else:  # ellipsoid: worst case of (mu + delta)^T w is mu^T w - kappa ||Omega^{1/2} w||_2
++        return_uncertainty = param.kappa * cp.norm2(param.omega_half @ w)
+     return_wc = mean_return - return_uncertainty
+ 
+     # worst-case (robust) risk
+     factor_risk = cp.norm2((data.F @ data.factor_covariance_chol).T @ w)
+     idio_risk = cp.norm2(cp.multiply(data.idio_volas, w))
+     risk = cp.norm2(cp.hstack([factor_risk, idio_risk]))
+-    risk_uncertainty = param.rho_covariance**0.5 * data.volas @ cp.abs(w)
++    if param.covariance_set == "box":
++        risk_uncertainty = param.rho_covariance**0.5 * data.volas @ cp.abs(w)
++    else:  # Frobenius ball: sigma_wc^2 = sigma^2 + varrho ||s o w||_2^2
++        risk_uncertainty = param.rho_covariance**0.5 * cp.norm2(cp.multiply(data.volas, w))
+     risk_wc = cp.norm2(cp.hstack([risk, risk_uncertainty]))
+ 
+     asset_holding_cost = data.kappa_short @ cp.pos(-w)
