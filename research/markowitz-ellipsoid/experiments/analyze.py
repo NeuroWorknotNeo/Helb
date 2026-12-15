@@ -183,7 +183,8 @@ def daily_excess(dataset, signal, key) -> pd.Series:
     return r - res.rf.loc[r.index]
 
 
-def walk_forward(dataset, signal, families: dict[str, list[str]], train_years: int = 2):
+def walk_forward(dataset, signal, families: dict[str, list[str]], train_years: int = 2,
+                 vol_floor: float = 0.05):
     """Each year pick the member of a family with the best Sharpe over the previous
     ``train_years`` years and use its (cached) daily returns in that year.
 
@@ -202,11 +203,19 @@ def walk_forward(dataset, signal, families: dict[str, list[str]], train_years: i
         years = sorted(set(cache[keys[0]][0].index.year))
         parts, turn, picks = [], [], []
         for y in years[train_years:]:
-            def sr(k):
+            def window(k):
                 x = cache[k][0]
-                x = x[(x.index.year >= y - train_years) & (x.index.year < y)]
+                return x[(x.index.year >= y - train_years) & (x.index.year < y)]
+
+            def sr(k):
+                x = window(k)
                 return x.mean() / x.std()
-            best = max(keys, key=sr)
+
+            # as in the paper's tuning, candidates must satisfy a risk requirement: here the
+            # in-sample volatility must be at least ``vol_floor`` (otherwise near-cash portfolios
+            # with tiny, noisy returns win on Sharpe)
+            ok = [k for k in keys if window(k).std() * np.sqrt(252) >= vol_floor] or keys
+            best = max(ok, key=sr)
             picks.append(best)
             x, t = cache[best]
             parts.append(x[x.index.year == y])
@@ -218,7 +227,7 @@ def walk_forward(dataset, signal, families: dict[str, list[str]], train_years: i
         out[fam] = dict(Sharpe=r.mean() / r.std() * np.sqrt(ppy), ExcessReturn=r.mean() * ppy,
                         Volatility=r.std() * np.sqrt(ppy), Turnover=tt.mean() * ppy,
                         Drawdown=-(v / v.cummax() - 1).min(),
-                        picks=", ".join(pd.Series(picks).value_counts().head(3).index), series=r)
+                        picks=" ".join(pd.Series(picks).value_counts().head(3).index), series=r)
     return out
 
 
@@ -278,7 +287,7 @@ def main(dataset, signal):
         wf = walk_forward(dataset, signal, fams)
         tab = pd.DataFrame({k: {m: v[m] for m in ["Sharpe", "ExcessReturn", "Volatility", "Turnover", "Drawdown",
                                                    "picks"]} for k, v in wf.items()}).T
-        md += [f"## Контекст {ctx}: walk-forward выбор радиуса (по Шарпу за 2 предыдущих года)\n",
+        md += [f"## Контекст {ctx}: walk-forward выбор радиуса (по Шарпу за 2 предыдущих года среди кандидатов с волатильностью ≥ 5%)\n",
                tab.to_markdown(floatfmt=".3f"), ""]
         if "коробка (ρ×m)" in wf:
             rows = []
