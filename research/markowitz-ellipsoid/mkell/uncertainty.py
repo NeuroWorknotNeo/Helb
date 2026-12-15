@@ -53,12 +53,15 @@ def omega_factor(shape: str, rho: float, cov: np.ndarray, err_cov: np.ndarray | 
     """Return A with A^T A = Omega, so that ||Omega^{1/2} w||_2 = ||A w||_2."""
     S = shape_matrix(shape, cov, err_cov)
     n = S.shape[0]
+    if normalise and rho == 0.0:
+        # all forecasts are zero (e.g. a real signal before it is calibrated): no uncertainty penalty
+        return np.zeros((n, n))
     if normalise:
         S = S * (rho**2 / (np.trace(S) / n))
     if shape in ("I", "D"):
         return np.diag(np.sqrt(np.diag(S)))
     # robust Cholesky (tiny ridge for shrunk error covariances)
-    eps = 1e-12 * np.trace(S) / n
+    eps = 1e-12 * max(np.trace(S) / n, 1e-300)
     L = np.linalg.cholesky(S + eps * np.eye(n))
     return L.T
 
