@@ -1,0 +1,668 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  10pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{DejaVu Serif}
+  \setsansfont[]{DejaVu Sans}
+  \setmonofont[]{DejaVu Sans Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{russian}
+\ifPDFTeX
+\else
+\babelfont{rm}[]{DejaVu Serif}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{float}\floatplacement{figure}{H}\usepackage{etoolbox}\AtBeginEnvironment{longtable}{\small}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdflang={ru},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\hypertarget{ux442ux435ux43eux440ux438ux44f-ux44dux43bux43bux438ux43fux441ux43eux438ux434ux430ux43bux44cux43dux43eux435-ux43cux43dux43eux436ux435ux441ux442ux432ux43e-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux451ux43dux43dux43eux441ux442ux438-vs-ux43aux43eux440ux43eux431ux43aux430}{%
+\section{Теория: эллипсоидальное множество
+неопределённости vs
+коробка}\label{ux442ux435ux43eux440ux438ux44f-ux44dux43bux43bux438ux43fux441ux43eux438ux434ux430ux43bux44cux43dux43eux435-ux43cux43dux43eux436ux435ux441ux442ux432ux43e-ux43dux435ux43eux43fux440ux435ux434ux435ux43bux451ux43dux43dux43eux441ux442ux438-vs-ux43aux43eux440ux43eux431ux43aux430}}
+
+Обозначения как в статье Boyd, Johansson, Kahn,
+Schiele, Schmelzer, \emph{Markowitz Portfolio
+Construction at Seventy} (2024), §3.5, §4:
+\(w\in\mathbf R^n\) --- веса активов, \(c\) ---
+вес кэша, \(\mathbf 1^Tw+c=1\); \(\mu\) ---
+прогноз средних доходностей, \(\Sigma\succ0\) ---
+прогноз ковариации,
+\(s=\operatorname{diag}(\Sigma)^{1/2}\) ---
+волатильности, \(D=\operatorname{diag}(s)\),
+\(\sigma(w)=\|\Sigma^{1/2}w\|_2\). Через
+\(\tilde\mu=\mu-r^{\rm rf}\mathbf 1\) обозначим
+избыточную доходность (при свободном кэше
+\(\mu^Tw+r^{\rm rf}c=\tilde\mu^Tw+r^{\rm rf}\)).
+
+\hypertarget{ux447ux442ux43e-ux441ux434ux435ux43bux430ux43dux43e-ux432-ux441ux442ux430ux442ux44cux435-ux43aux43eux440ux43eux431ux43aux430}{%
+\subsection{0. Что сделано в статье
+(коробка)}\label{ux447ux442ux43e-ux441ux434ux435ux43bux430ux43dux43e-ux432-ux441ux442ux430ux442ux44cux435-ux43aux43eux440ux43eux431ux43aux430}}
+
+\textbf{Среднее.} \(\mu^{\rm true}=\mu+\delta\),
+\(\mathcal U_{\rm box}=\{\delta:\ |\delta_i|\le\rho_i\}\):
+
+\[R^{\rm wc}_{\rm box}(w)=\min_{\delta\in\mathcal U_{\rm box}}(\mu+\delta)^Tw=\bar R-\rho^T|w| .\tag{16}\]
+
+\textbf{Ковариация.}
+\(\Sigma^{\rm true}=\Sigma+\Delta\),
+\(|\Delta_{ij}|\le\varrho\, s_is_j\):
+
+\[(\sigma^{\rm wc}_{\rm box})^2=\sigma^2+\varrho\,(s^T|w|)^2 .\tag{17}\]
+
+В экспериментах статьи \(\rho_i\equiv\rho=\) 20-й
+перцентиль \(|\mu_i|\) (в каждый день),
+\(\varrho=0.02\).
+
+\hypertarget{ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux434ux43bux44f-ux441ux440ux435ux434ux43dux435ux433ux43e}{%
+\subsection{1. Эллипсоид для
+среднего}\label{ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux434ux43bux44f-ux441ux440ux435ux434ux43dux435ux433ux43e}}
+
+\[\mathcal U_{\rm ell}=\{\delta:\ \delta^T\Omega^{-1}\delta\le\kappa^2\},\qquad \Omega\succ0,\ \kappa>0 .\]
+
+\textbf{Теорема 1.}
+\(\displaystyle R^{\rm wc}_{\rm ell}(w)=\min_{\delta\in\mathcal U_{\rm ell}}(\mu+\delta)^Tw=\bar R-\kappa\,\|\Omega^{1/2}w\|_2\),
+худший сценарий
+\(\delta^\star=-\kappa\,\Omega w/\|\Omega^{1/2}w\|_2\).
+
+\emph{Доказательство.} Замена
+\(\delta=\Omega^{1/2}u\), \(\|u\|_2\le\kappa\):
+\(\delta^Tw=u^T\Omega^{1/2}w\ge-\kappa\|\Omega^{1/2}w\|_2\)
+(Коши--Буняковский), равенство при
+\(u=-\kappa\,\Omega^{1/2}w/\|\Omega^{1/2}w\|\).
+\(\square\)
+
+\textbf{Общая схема.} Для любого выпуклого
+компакта \(\mathcal U\ni0\) штраф за
+неопределённость --- опорная функция
+\(h_{\mathcal U}(w)=\max_{\delta\in\mathcal U}(-\delta)^Tw\).
+Для симметричных множеств
+\(\mathcal U=\{\|\delta\|\le1\}\) это двойственная
+норма: коробка
+\(\{\|\operatorname{diag}(\rho)^{-1}\delta\|_\infty\le1\}\Rightarrow\)
+взвешенная \(\ell_1\)-норма \(\rho^T|w|\);
+эллипсоид \(\Rightarrow\) взвешенная
+\(\ell_2\)-норма \(\kappa\|\Omega^{1/2}w\|_2\).
+Отсюда вся разница в поведении (п. 5): \(\ell_1\)
+даёт разреженность, \(\ell_2\) --- «ридж»-сжатие.
+
+Задача (19) статьи с эллипсоидом остаётся SOCP:
+вместо \texttt{rho\ @\ cp.abs(w)} пишется
+\texttt{kappa\ *\ cp.norm2(Omega\_half\ @\ w)}.
+
+\textbf{Long-only.} При \(w\ge0\) коробка
+вырождается в линейный сдвиг \(\mu\to\mu-\rho\)
+(задача остаётся QP/LP-типа); эллипсоид --- нет,
+штраф \(\kappa\|\Omega^{1/2}w\|\) остаётся
+нелинейным.
+
+\hypertarget{ux432ux44bux431ux43eux440-ux444ux43eux440ux43cux44b-omega}{%
+\subsubsection{\texorpdfstring{Выбор формы
+\(\Omega\)}{Выбор формы \textbackslash Omega}}\label{ux432ux44bux431ux43eux440-ux444ux43eux440ux43cux44b-omega}}
+
+Чтобы \(\kappa\) было сопоставимо между формами и
+с коробкой, нормируем форму \(S\) на единичную
+среднюю диагональ и масштабируем тем же \(\rho\),
+что и в статье:
+
+\[\Omega=\rho^2\,\frac{S}{\operatorname{tr}(S)/n}.\]
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+форма
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+\(S\)
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+штраф \(\kappa\|\Omega^{1/2}w\|\)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{I} --- шар & \(I\) &
+\(\kappa\rho\,\|w\|_2\) \\
+\texttt{D} --- оси по волатильностям &
+\(\operatorname{diag}(\Sigma)\) &
+\(\kappa\rho\,\|s\circ w\|_2/\mathrm{rms}(s)\) \\
+\texttt{S} --- ковариация доходностей & \(\Sigma\)
+& \(\kappa\rho\,\sigma(w)/\mathrm{rms}(s)\) \\
+\texttt{E} --- ковариация ошибок прогноза & EWMA
+прошлых ошибок \(r-\hat\mu\), сжатая к диагонали
+на 50\% &
+\(\kappa\rho\,\|\hat\Omega_e^{1/2}w\|/\dots\) \\
+\end{longtable}
+
+Отдельно рассматриваем \textbf{«статистический»
+эллипсоид}: \(\Omega=\hat\Omega_e\) без нормировки
+(оценка ковариации ошибки прогноза), \(\kappa\)
+--- квантиль (п. 4).
+
+\hypertarget{ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux434ux43bux44f-ux43aux43eux432ux430ux440ux438ux430ux446ux438ux438}{%
+\subsection{2. Эллипсоид для
+ковариации}\label{ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux434ux43bux44f-ux43aux43eux432ux430ux440ux438ux430ux446ux438ux438}}
+
+Естественный «эллипсоидальный» аналог условия
+\(|\Delta_{ij}|\le\varrho s_is_j\) (это шар в
+\(\ell_\infty\) для \(E=D^{-1}\Delta D^{-1}\)) ---
+шар Фробениуса:
+
+\[\mathcal U^\Sigma_{F}=\{\Delta\in\mathbf S^n:\ \|D^{-1}\Delta D^{-1}\|_F\le\varrho\}.\]
+
+\textbf{Теорема 2.}
+\(\displaystyle(\sigma^{\rm wc}_{\rm ell})^2=\max_{\Delta\in\mathcal U^\Sigma_F}w^T(\Sigma+\Delta)w=\sigma^2+\varrho\,\|s\circ w\|_2^2=w^T\big(\Sigma+\varrho\operatorname{diag}(\Sigma)\big)w.\)
+
+\emph{Доказательство.} \(v=Dw\),
+\(E=D^{-1}\Delta D^{-1}\):
+\(w^T\Delta w=v^TEv=\langle E,vv^T\rangle_F\le\|E\|_F\|v\|_2^2\le\varrho\|v\|_2^2\);
+равенство при \(E=\varrho\,vv^T/\|v\|^2\)
+(симметрична, \(\succeq0\), так что
+\(\Sigma+\Delta\succ0\)). \(\square\)
+
+Для сравнения, у коробки
+\(v^TEv\le\varrho\|v\|_1^2\), худший
+\(E=\varrho\operatorname{sign}(v)\operatorname{sign}(v)^T\).
+
+Следствия:
+
+\begin{itemize}
+\tightlist
+\item
+  эллипсоид по \(\Sigma\) --- это \textbf{ровно}
+  замена
+  \(\Sigma\to\Sigma+\varrho\operatorname{diag}(\Sigma)\):
+  волатильности умножаются на
+  \(\sqrt{1+\varrho}\), корреляции --- на
+  \(1/(1+\varrho)\) (классическое сжатие
+  корреляций к нулю); никакой негладкости;
+\item
+  коробка по \(\Sigma\) для long-only ---
+  \(\Sigma+\varrho ss^T\) (добавляется «рыночный
+  фактор» из волатильностей, штрафующий валовую
+  экспозицию); в общем случае --- штраф на квадрат
+  «волатильностно-взвешенного левереджа»;
+\item
+  \(\|v\|_2^2\le\|v\|_1^2\le n\|v\|_2^2\), поэтому
+  при одинаковом \(\varrho\) эллипсоид по
+  \(\Sigma\) всегда мягче коробки, а сопоставимым
+  он становится при
+  \(\varrho_{\rm ell}\approx N_{\rm eff}(s\circ w)\cdot\varrho_{\rm box}\),
+  где \(N_{\rm eff}(v)=\|v\|_1^2/\|v\|_2^2\);
+\item
+  спектральный шар
+  \(\|\Sigma^{-1/2}\Delta\Sigma^{-1/2}\|_2\le\varrho\)
+  даёт \((1+\varrho)\sigma^2\) --- просто пересчёт
+  целевого риска, ничего не меняющий.
+\end{itemize}
+
+\hypertarget{ux433ux435ux43eux43cux435ux442ux440ux438ux44f-ux44dux43bux43bux438ux43fux441-ux43fux440ux43eux442ux438ux432-ux43aux43eux440ux43eux431ux43aux438}{%
+\subsection{3. Геометрия: эллипс против
+коробки}\label{ux433ux435ux43eux43cux435ux442ux440ux438ux44f-ux44dux43bux43bux438ux43fux441-ux43fux440ux43eux442ux438ux432-ux43aux43eux440ux43eux431ux43aux438}}
+
+Пусть \(\Omega=\operatorname{diag}(\rho^2)\) (для
+равных \(\rho_i\) --- форма \texttt{I}). Тогда
+
+\[\mathcal U_{\rm ell}(\kappa=1)\subset\mathcal U_{\rm box}\subset\mathcal U_{\rm ell}(\kappa=\sqrt n),\]
+
+и для штрафов
+\(\ \|\rho\circ w\|_2\le\rho^T|w|\le\sqrt n\,\|\rho\circ w\|_2\).
+При равных \(\rho_i\):
+
+\[\frac{\text{штраф коробки}}{\text{штраф эллипса}}=\frac{\|w\|_1}{\kappa\|w\|_2}=\frac{\sqrt{N_{\rm eff}(w)}}{\kappa},\qquad N_{\rm eff}(w)=\frac{\|w\|_1^2}{\|w\|_2^2}\in[1,n].\]
+
+\(N_{\rm eff}\) --- «эффективное число позиций».
+\textbf{Эллипс радиуса \(\kappa\) штрафует сильнее
+коробки концентрированные портфели
+(\(N_{\rm eff}<\kappa^2\)) и слабее ---
+диверсифицированные (\(N_{\rm eff}>\kappa^2\)).}
+Коробка же наказывает в первую очередь левередж
+(\(\rho^T|w|=\rho L\)), т.е. по сути является
+мягким ограничением на левередж (это отмечено и в
+статье).
+
+\hypertarget{ux43aux430ux43bux438ux431ux440ux43eux432ux43aux430-kappa}{%
+\subsection{\texorpdfstring{4. Калибровка
+\(\kappa\)}{4. Калибровка \textbackslash kappa}}\label{ux43aux430ux43bux438ux431ux440ux43eux432ux43aux430-kappa}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+принцип
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+\(\kappa\)
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+\(n=74\) (S\&P100)
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+\(n=64\) (FTSE100)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+вписанный в коробку & \(1\) & 1 & 1 \\
+равный объём с коробкой: \(\kappa^nV_n=2^n\) &
+\(2V_n^{-1/n}\approx\sqrt{2n/(\pi e)}\) & 4.32 &
+4.04 \\
+описанный вокруг коробки & \(\sqrt n\) & 8.60 &
+8.00 \\
+совместное покрытие 95\% при
+\(\delta\sim\mathcal N(0,\Omega)\) &
+\(\sqrt{\chi^2_{n}(0.95)}\) & 9.75 & 9.15 \\
+«равный штраф» для портфеля с \(N_{\rm eff}\)
+позициями & \(\sqrt{N_{\rm eff}}\) & --- & --- \\
+покрытие на уровне портфеля:
+\(\mathbf P(\delta^Tw\ge-\kappa\|\Omega^{1/2}w\|)=p\)
+& \(\Phi^{-1}(p)\) & 0.84 (\(p\)=0.8), 1.64 (0.95)
+& то же \\
+\end{longtable}
+
+Ключевой момент: если ошибки прогноза гауссовы с
+ковариацией \(\Omega\), то для
+\textbf{фиксированного} портфеля
+\(\delta^Tw\sim\mathcal N(0,\|\Omega^{1/2}w\|^2)\),
+поэтому гарантия уровня \(p\) для доходности
+портфеля требует лишь \(\kappa=\Phi^{-1}(p)\), а
+«честное» совместное множество уровня \(p\)
+требует
+\(\kappa=\sqrt{\chi^2_n(p)}\approx\sqrt n\) --- в
+\(\sim6\) раз больше при \(n=74\). Аналогично для
+коробки \(\rho_i=z\,\omega_i\): совместное
+покрытие \((2\Phi(z)-1)^n\), а для портфеля ---
+\(\Phi\big(z\,\omega^T|w|/\|\Omega^{1/2}w\|\big)\ge\Phi(z)\).
+Т.е. совместные доверительные множества в
+портфельной задаче сильно консервативны
+(«проклятие размерности» робастной оптимизации;
+ср. Ben-Tal, El Ghaoui, Nemirovski, 2009).
+
+\hypertarget{ux441ux442ux440ux443ux43aux442ux443ux440ux430-ux440ux43eux431ux430ux441ux442ux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}{%
+\subsection{5. Структура робастных
+решений}\label{ux441ux442ux440ux443ux43aux442ux443ux440ux430-ux440ux43eux431ux430ux441ux442ux43dux44bux445-ux440ux435ux448ux435ux43dux438ux439}}
+
+Рассмотрим робастную задачу
+\(\max_w\ \tilde\mu^Tw-h_{\mathcal U}(w)\) при
+\(w\in C\), где \(C\) --- выпуклое множество,
+включающее ограничение риска
+\(\sigma(w)\le\sigma^{\rm tar}\) и любые другие
+ограничения задачи (19).
+
+\textbf{Предложение 3 (эллипсоид = сжатие
+ковариации).} Пусть \(w^\star\) --- решение задачи
+с эллипсоидом и \(\Omega^{1/2}w^\star\ne0\). Тогда
+\(w^\star\) --- решение номинальной mean--variance
+задачи
+
+\[\max_{w\in C}\ \tilde\mu^Tw-\tfrac a2\,w^T\Omega w,\qquad a=\kappa/\|\Omega^{1/2}w^\star\|_2 .\]
+
+Если, кроме того, \(C\) задаётся только бюджетом и
+ограничением риска (кэш свободен), и риск активен,
+то
+
+\[w^\star\ \propto\ (\Sigma+\tau\Omega)^{-1}\tilde\mu,\qquad \tau=\frac{a\,\sigma^{\rm tar}}{\nu}>0 ,\]
+
+где \(\nu\) --- множитель Лагранжа ограничения
+риска; масштаб выбирается так, что
+\(\sigma(w^\star)=\sigma^{\rm tar}\).
+
+\emph{Доказательство.} Условие оптимальности:
+\(0\in-\tilde\mu+\kappa\,\Omega w^\star/\|\Omega^{1/2}w^\star\|+N_C(w^\star)\).
+Градиент \(\tfrac a2w^T\Omega w\) в точке
+\(w^\star\) равен тому же \(a\Omega w^\star\),
+поэтому \(w^\star\) удовлетворяет условию
+оптимальности выпуклой задачи с квадратичным
+штрафом, т.е. является её решением. Во втором
+случае \(N_C(w)=\{\nu\Sigma w/\sigma(w)\}\),
+откуда
+\((a\Omega+\tfrac{\nu}{\sigma^{\rm tar}}\Sigma)w^\star=\tilde\mu\).
+\(\square\)
+
+Это «словарь» между формой эллипсоида и целевой
+матрицей сжатия ковариации:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\(\Omega\)
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эквивалент
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+смысл
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(I\) & \(\Sigma+\tau I\) & ридж (Тихонов), сжатие
+к единичной матрице, как в Ledoit--Wolf \\
+\(\operatorname{diag}(\Sigma)\) &
+\(\Sigma+\tau\operatorname{diag}(\Sigma)\) &
+корреляции умножаются на \(1/(1+\tau)\) \\
+\(\Sigma\) & \((1+\tau)\Sigma\) &
+\textbf{направление не меняется}: робастный
+портфель = базовый Марковиц или 0 \\
+\(\hat\Omega_e\) & \(\Sigma+\tau\hat\Omega_e\) &
+сжатие к структуре ошибок прогноза \\
+\end{longtable}
+
+Интенсивность \(\tau\) подбирается
+\textbf{эндогенно} (зависит от \(\kappa\) и от
+решения). Для \(\Omega\propto\Sigma\) без прочих
+ограничений эллипсоид бесполезен для «формы»
+портфеля: целевая функция на портфелях с риском
+\(t\) равна
+\(t\,(\mathrm{SR}^\star-\kappa\rho/\mathrm{rms}(s))\),
+где
+\(\mathrm{SR}^\star=\|\Sigma^{-1/2}\tilde\mu\|\)
+--- ex-ante максимальный коэффициент Шарпа.
+Получается правило «всё или ничего»: держим
+базовый портфель Марковица, если
+\(\mathrm{SR}^\star>\kappa\rho/\mathrm{rms}(s)\),
+иначе всё в кэше (известное наблюдение: Scherer,
+2007 --- робастность с \(\Omega\propto\Sigma\)
+лишь переотображает эффективную границу саму на
+себя). С дополнительными ограничениями (лимиты
+весов, оборота) эквивалентность «направления»
+нарушается, но интуиция сохраняется.
+
+\textbf{Предложение 4 (коробка = сжатие среднего,
+soft-thresholding).} Решение задачи с коробкой
+есть решение номинальной задачи на \(C\) с
+«исправленным» средним
+\(\hat\mu_i=\tilde\mu_i-\rho_i g_i\),
+\(g\in\partial\|w^\star\|_1\):
+\(\hat\mu_i=\tilde\mu_i-\rho_i\) при
+\(w^\star_i>0\), \(\tilde\mu_i+\rho_i\) при
+\(w^\star_i<0\) и любое значение из
+\([\tilde\mu_i-\rho_i,\tilde\mu_i+\rho_i]\) при
+\(w^\star_i=0\). Т.е. коробка сжимает
+\textbf{сигнал} к нулю на \(\rho_i\) (как
+soft-thresholding/лассо) и порождает точные нули
+--- разреженный портфель. \emph{Доказательство}
+--- то же условие оптимальности с
+\(\partial(\rho^T|w|)=\{\rho\circ g\}\).
+\(\square\)
+
+Итак: \textbf{коробка регуляризует среднее
+(\(\ell_1\), разреженность, мягкий лимит
+левереджа), эллипсоид --- ковариацию (\(\ell_2\),
+ридж, диверсификация).} Эллипсоид по \(\Sigma\)
+(теорема 2) --- то же сжатие корреляций, но с
+экзогенной интенсивностью \(\varrho\).
+
+\textbf{Предложение 5 (когда робастный портфель
+нулевой).} Пусть
+\(C=\{w:\sigma(w)\le\sigma^{\rm tar}\}\), кэш
+свободен. Тогда \(w^\star=0\) оптимален
+\(\iff\ \tilde\mu\in\mathcal U\), т.е.
+
+\begin{itemize}
+\tightlist
+\item
+  коробка: \(|\tilde\mu_i|\le\rho_i\) для всех
+  \(i\);
+\item
+  эллипсоид:
+  \(\tilde\mu^T\Omega^{-1}\tilde\mu\le\kappa^2\).
+\end{itemize}
+
+\emph{Доказательство.} Штраф \(h\) положительно
+однороден, поэтому
+\(\max_{w\in C}\tilde\mu^Tw-h(w)=0\) \(\iff\)
+\(\tilde\mu^Tw\le h(w)\ \forall w\) \(\iff\)
+\(\tilde\mu\in\partial h(0)=\mathcal U\).
+\(\square\)
+
+Эллипсоид торгует, только если «нулевые избыточные
+доходности» не лежат в множестве неопределённости
+--- это тест Хотеллинга/Вальда на совместную
+значимость сигнала; коробка --- только если хотя
+бы один актив значим по отдельности. При
+\(\rho=q_{0.2}(|\mu|)\) условие коробки никогда не
+выполняется (80\% активов имеют \(|\mu_i|>\rho\)),
+а для эллипса \texttt{I} порог
+\(\kappa^\ast=\|\tilde\mu\|/\rho\approx\sqrt n/0.25\approx34\)
+(для гауссовых \(\mu\)).
+
+\hypertarget{ux432ux44bux447ux438ux441ux43bux438ux442ux435ux43bux44cux43dux430ux44f-ux441ux442ux43eux440ux43eux43dux430}{%
+\subsection{6. Вычислительная
+сторона}\label{ux432ux44bux447ux438ux441ux43bux438ux442ux435ux43bux44cux43dux430ux44f-ux441ux442ux43eux440ux43eux43dux430}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+член
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+форма для солвера
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+доп. переменные / ограничения
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+ненулей
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+коробка \(\rho^T|w|\) & LP & \(n\) переменных,
+\(2n\) линейных неравенств & \(O(n)\) \\
+эллипс \texttt{I}, \texttt{D} & 1 SOC размерности
+\(n+1\) & --- & \(O(n)\) \\
+эллипс \texttt{S}, \texttt{E} (плотная \(\Omega\))
+& 1 SOC с плотной матрицей \(n\times n\) & --- &
+\(O(n^2)\) \\
+эллипс с факторной
+\(\Omega=GG^T+\operatorname{diag}\) & 2 SOC &
+\(k\) & \(O(nk)\) \\
+коробка по \(\Sigma\) & SOC + \(|w|\) & (общие с
+\(|w|\)) & \(O(n)\) \\
+эллипс по \(\Sigma\) & SOC & --- & \(O(n)\) \\
+\end{longtable}
+
+Задача в обоих вариантах --- SOCP того же класса.
+Если и \(\Sigma\), и \(\Omega\) заданы в факторной
+(или диагональной) форме, матрица KKT остаётся
+разреженной и стоимость итерации внутренней точки
+\(O(nk^2)\) --- эллипс стоит столько же, сколько
+коробка. \textbf{Плотная \(\Omega\) ломает эту
+структуру:} в задаче появляется плотный
+\(n\times n\) блок, и стоимость итерации
+становится \(O(n^3)\) вместо \(O(nk^2)\), т.е.
+выигрыш от факторной модели теряется полностью.
+Замеры (\texttt{report.md}, п. 5): при \(n=2000\),
+\(k=50\) --- 31 с против 0.5 с (в
+\textasciitilde60 раз). Практическое правило:
+\(\Omega\) надо задавать диагональной или
+факторной; форма \texttt{S} для этого естественна
+(\(\Omega\propto F\Sigma_fF^T+D\)), форма
+\texttt{E} --- только после факторизации
+ковариации ошибок.
+
+Эллипс по \(\Sigma\) (теорема 2) даже дешевле
+коробки по \(\Sigma\): он гладкий
+(\(\|s\circ w\|_2\)) и не требует вспомогательных
+переменных \(|w_i|\).
+
+\hypertarget{ux441ux432ux435ux440ux43aux430-ux441-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43cux438}{%
+\subsection{7. Сверка с
+экспериментами}\label{ux441ux432ux435ux440ux43aux430-ux441-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430ux43cux438}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+утверждение
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+что ожидали
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+что получилось
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Предл. 3, \(\Omega\propto\Sigma\) & форма
+\texttt{S} почти не меняет направление, только
+уводит в кэш & в Robust Шарп монотонно падает с
+ростом \(\kappa\) (1.49 → 0.99), левередж почти не
+меняется, растёт доля кэша в M ---
+подтверждается \\
+Форма \texttt{E} для синтетического сигнала &
+\(\hat\Omega_e\approx\Sigma_{5d}\), поведение как
+у \texttt{S} & \texttt{E} --- между \texttt{S} и
+\texttt{I}/\texttt{D} (сжатие к диагонали на 50\%
+делает её частично похожей на \texttt{D}) ---
+подтверждается частично \\
+Предл. 3--4: \(\ell_2\) против \(\ell_1\) & эллипс
+растит \(N_{\rm eff}\), коробка снижает
+\(N_{\rm eff}\) и левередж & \(N_{\rm eff}\):
+эллипс 14 → 40, коробка 14 → 4; левередж у коробки
+падает до 0.1--0.8, у эллипса держится
+\textasciitilde2 --- подтверждается \\
+Предл. 5: порог нулевого портфеля & для формы
+\texttt{I}
+\(\kappa^\ast=\|\tilde\mu\|/\rho\approx34\) & при
+\(\kappa=32\) портфель ещё работает, при
+\(\kappa\ge48\) почти весь в кэше ---
+подтверждается \\
+Теорема 2 & эллипс по \(\Sigma\) мягче коробки,
+сопоставим при
+\(\varrho_{\rm ell}\approx N_{\rm eff}\varrho_{\rm box}\)
+& сопоставимая волатильность при
+\(\varrho_{\rm ell}\approx16\varrho_{\rm box}\),
+\(N_{\rm eff}(s\circ w)\) того же порядка ---
+подтверждается \\
+П. 4: совместные множества консервативны &
+«статистический» эллипс с честным \(\kappa\) почти
+не торгует & при \(p=0.95\) (\(\kappa=1.64\),
+ненормированная \(\hat\Omega_e\)) волатильность
+0.3\%, портфель в кэше --- подтверждается \\
+П. 6: стоимость & плотная \(\Omega\) «примерно
+вдвое дороже» & \textbf{неверно}: в 10--60 раз
+дороже; исправлено выше \\
+\end{longtable}
+
+Новое, чего теория не предсказывала напрямую:
+\textbf{знак эффекта зависит от силы сигнала} (в
+Robust эллипс лучше коробки при IC 0.15 и хуже при
+IC 0.05 и на реальном моментуме). Объяснение через
+предложения 3--4: коробка --- это мягкий лимит
+левереджа и отбор самых сильных сигналов
+(\(\ell_1\)), эллипс --- диверсификация по всем
+сигналам (\(\ell_2\)). Когда сигнал плотный и
+информативный, выгодна диверсификация; когда он
+слабый, важнее срезать левередж, который в задаче
+без лимитов (Robust) иначе остаётся
+\textasciitilde2. В Markowitz++ левередж уже
+ограничен явно, поэтому разница между множествами
+там в основном незначима. Проверка (Robust + явный
+лимит левереджа 1.6, \texttt{report.md}, п. 7)
+подтверждает объяснение \textbf{частично}: для
+слабого синтетического сигнала проигрыш эллипса с
+лимитом исчезает (−0.42 → −0.14, незначимо), а для
+реального моментума --- нет (−0.37, значимо). Для
+него правдоподобнее аналогия «лассо против риджа»:
+если полезный сигнал разрежен (сосредоточен в
+крайних позициях), \(\ell_1\)-штраф коробки
+отбирает его лучше, чем \(\ell_2\)-штраф эллипса.
+
+\end{document}

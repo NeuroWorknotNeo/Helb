@@ -1,0 +1,817 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  10pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{DejaVu Serif}
+  \setsansfont[]{DejaVu Sans}
+  \setmonofont[]{DejaVu Sans Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+\babelprovide[main,import]{russian}
+\ifPDFTeX
+\else
+\babelfont{rm}[]{DejaVu Serif}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+\usepackage{float}\floatplacement{figure}{H}\usepackage{etoolbox}\AtBeginEnvironment{longtable}{\small}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdflang={ru},
+  colorlinks=true,
+  linkcolor={Maroon},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\hypertarget{ux43eux442ux447ux451ux442-ux43aux43eux440ux43eux431ux43aux430-vs-ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux432-markowitz}{%
+\section{Отчёт: коробка vs эллипсоид в
+Markowitz++}\label{ux43eux442ux447ux451ux442-ux43aux43eux440ux43eux431ux43aux430-vs-ux44dux43bux43bux438ux43fux441ux43eux438ux434-ux432-markowitz}}
+
+Пп. 1--6 --- факты (что посчитано и что
+получилось), пп. 7--9 --- интерпретация и выводы
+(\textbf{требуют проверки}). Теория ---
+\texttt{theory.md}; её сверка с экспериментами ---
+\texttt{theory.md}, п. 7. Презентация ---
+\texttt{presentation/slides.pdf}.
+
+Все бэктесты: 17 лет out-of-sample (2006--2023)
+для S\&P100 и FTSE100, \textasciitilde3.4 года
+(2020--2023) для NASDAQ-200; ежедневная
+ребалансировка, исполнение по bid/ask, проценты по
+кэшу и шортам --- как у авторов. Солвер Clarabel.
+
+\hypertarget{ux440ux435ux43fux43bux438ux43aux430ux446ux438ux44f-ux442ux430ux431ux43bux438ux446ux44b-1-ux441ux442ux430ux442ux44cux438}{%
+\subsection{1. Репликация таблицы 1
+статьи}\label{ux440ux435ux43fux43bux438ux43aux430ux446ux438ux44f-ux442ux430ux431ux43bux438ux446ux44b-1-ux441ux442ux430ux442ux44cux438}}
+
+Каждая ячейка: «наш результат / статья (MOSEK)».
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+политика
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Return, \%
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Vol, \%
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Sharpe
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Turnover
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Leverage
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Drawdown, \%
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Equal weight & 14.1 / 14.1 & 20.1 / 20.1 & 0.66 /
+0.66 & 1.2 / 1.2 & 0.99 / 1.0 & 50.5 / 50.5 \\
+Basic Markowitz & 3.6 / 3.7 & 14.5 / 14.5 & 0.19 /
+0.19 & 1145.2 / 1145.2 & 9.33 / 9.3 & 79.1 /
+78.9 \\
+Weight-limited & 20.2 / 20.2 & 11.5 / 11.5 & 1.69
+/ 1.69 & 637.7 / 638.4 & 5.15 / 5.1 & 29.3 /
+30.0 \\
+Leverage-limited & 22.8 / 22.9 & 11.9 / 11.9 &
+1.85 / 1.86 & 383.7 / 383.6 & 1.63 / 1.6 & 15.1 /
+14.9 \\
+Turnover-limited & 18.4 / 19.0 & 11.7 / 11.8 &
+1.49 / 1.54 & 26.2 / 26.1 & 6.53 / 6.5 & 30.9 /
+25.0 \\
+Robust (box) & 15.7 / 15.7 & 9.0 / 9.0 & 1.64 /
+1.64 & 458.7 / 458.8 & 3.18 / 3.2 & 24.7 / 24.7 \\
+Markowitz++ & 38.3 / 38.6 & 8.7 / 8.7 & 4.33 /
+4.32 & 28.0 / 28.0 & 1.73 / 1.8 & 6.8 / 7.0 \\
+\end{longtable}
+
+Замечание: в тексте статьи
+\(\gamma^{\rm turn}=2.5\cdot10^{-3}\), но цифры
+Markowitz++ воспроизводятся с
+\(\gamma^{\rm turn}=5\cdot10^{-3}\) из кода
+авторов (\texttt{tuning\_soft.py}); с
+\(2.5\cdot10^{-3}\) получается оборот 89 вместо
+28.
+
+\hypertarget{ux447ux442ux43e-ux432ux430ux440ux44cux438ux440ux43eux432ux430ux43bux43eux441ux44c}{%
+\subsection{2. Что
+варьировалось}\label{ux447ux442ux43e-ux432ux430ux440ux44cux438ux440ux43eux432ux430ux43bux43eux441ux44c}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Контекст R} --- строка «Robust» статьи
+  (базовый Марковиц + неопределённость μ и Σ, без
+  прочих лимитов); \textbf{контекст M} ---
+  Markowitz++ (все лимиты, издержки, мягкие
+  риск/левередж/оборот).
+\item
+  \textbf{Коробка:}
+  \(\rho=m\cdot q_{0.2}(|\mu|)\),
+  \(m\in\{0.25,\dots,16\}\).
+\item
+  \textbf{Эллипс:}
+  \(\Omega=\rho^2 S/(\operatorname{tr}S/n)\),
+  формы
+  \(S\in\{I,\ \operatorname{diag}\Sigma,\ \Sigma,\ \hat\Omega_e\}\)
+  (\texttt{I}, \texttt{D}, \texttt{S},
+  \texttt{E}), \(\kappa\in\{0.25,\dots,64\}\);
+  «статистический» эллипс ---
+  \(\Omega=\hat\Omega_e\) без нормировки,
+  \(\kappa=\Phi^{-1}(p)\).
+\item
+  \textbf{Ковариация:} коробка
+  \(|\Delta_{ij}|\le\varrho s_is_j\) против шара
+  Фробениуса, \(\varrho\in\{0.005,\dots,1.28\}\).
+\item
+  \textbf{Данные и сигналы:} S\&P100 (данные
+  авторов), FTSE100 и NASDAQ-200 (реальные
+  тикеры); синтетический сигнал статьи с IC 0.15 /
+  0.10 / 0.05 и реальный сигнал «моментум 12-1 +
+  недельный реверс» (средний кросс-секционный IC ≈
+  0.03), откалиброванный скользящей регрессией
+  только по прошлому.
+\end{itemize}
+
+Полные таблицы по каждому набору ---
+\texttt{results/tables/\textless{}данные\textgreater{}\_\textless{}сигнал\textgreater{}\_report.md},
+графики --- \texttt{results/figures/}:
+\texttt{*\_kappa\_R.png}, \texttt{*\_kappa\_M.png}
+(метрики в зависимости от κ / множителя ρ),
+\texttt{*\_cov.png} (ковариация),
+\texttt{*\_yearly.png}.
+
+\hypertarget{ux447ux443ux432ux441ux442ux432ux438ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux43a-ux3ba-ux438-ux3c9-sp100-ux441ux438ux433ux43dux430ux43b-ux441ux442ux430ux442ux44cux438}{%
+\subsection{3. Чувствительность к κ и Ω (S\&P100,
+сигнал
+статьи)}\label{ux447ux443ux432ux441ux442ux432ux438ux442ux435ux43bux44cux43dux43eux441ux442ux44c-ux43a-ux3ba-ux438-ux3c9-sp100-ux441ux438ux433ux43dux430ux43b-ux441ux442ux430ux442ux44cux438}}
+
+\includegraphics{../results/figures/sp100_synthetic_kappa_M.png}
+\includegraphics{../results/figures/sp100_synthetic_kappa_R.png}
+\includegraphics{../results/figures/sp100_synthetic_cov.png}
+
+Наблюдения (факты с графиков и таблиц):
+
+\begin{itemize}
+\tightlist
+\item
+  С ростом радиуса коробка снижает
+  \(N_{\rm eff}=\|w\|_1^2/\|w\|_2^2\) (с
+  \textasciitilde25 до \textasciitilde3--4 в M) и
+  левередж; эллипсы \texttt{I}/\texttt{D} повышают
+  \(N_{\rm eff}\) (до 30--40).
+\item
+  В обоих контекстах при \(\kappa\ge48\) эллипсы
+  \texttt{I}/\texttt{D} уводят портфель почти
+  целиком в кэш (волатильность 0.2--3\%).
+\item
+  Форма \texttt{S} в контексте R монотонно
+  ухудшает Шарп с ростом κ (1.49 → 0.99 при κ =
+  0.25 → 32).
+\item
+  «Статистический» эллипс (без нормировки,
+  \(\kappa=\Phi^{-1}(p)\)): при \(p=0.95\) в M
+  волатильность 0.3\%, т.е. почти всё в кэше.
+\item
+  Эллипс по Σ при одинаковом \(\varrho\) мягче
+  коробки (выше волатильность и оборот);
+  сопоставимые волатильности --- при
+  \(\varrho_{\rm ell}\) примерно в 16 раз больше
+  (напр. коробка 0.02 ↔ эллипс 0.32: 9.0\% / 8.7\%
+  в R, 8.7\% / 8.7\% в M).
+\end{itemize}
+
+\hypertarget{ux447ux435ux441ux442ux43dux43eux435-ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux432ux44bux440ux430ux432ux43dux438ux432ux430ux43dux438ux435-ux440ux438ux441ux43aux430-ux438-walk-forward}{%
+\subsection{4. Честное сравнение: выравнивание
+риска и
+walk-forward}\label{ux447ux435ux441ux442ux43dux43eux435-ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux432ux44bux440ux430ux432ux43dux438ux432ux430ux43dux438ux435-ux440ux438ux441ux43aux430-ux438-walk-forward}}
+
+При больших κ эллипс снижает
+\textbf{реализованный} риск, а на низком риске
+лимиты весов и левереджа мешают меньше, поэтому
+прямое сравнение Шарпов из таблиц п. 3 смещено.
+Две проверки:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Выровненный риск} (S\&P100): коробка с
+  целевым риском 5--6\%, эллипс с 15--20\% ---
+  таблицы «сравнение при выровненном риске» в
+  \texttt{results/tables/sp100\_synthetic\_report.md}.
+\item
+  \textbf{Walk-forward выбор радиуса:} каждый год
+  κ (или множитель ρ) выбирается по Шарпу за два
+  предыдущих года среди кандидатов с
+  волатильностью ≥ 5\% (без этого требования
+  выбираются почти кэшевые портфели с
+  шумно-высоким Шарпом); разница с коробкой ---
+  блочный бутстрап (блок 21 день). Упрощение:
+  смена конфигурации на стыке лет бесплатна.
+\end{enumerate}
+
+Сводка по всем наборам ---
+\href{results/tables/summary.md}{\texttt{results/tables/summary.md}}
+(генерируется \texttt{experiments/summary.py}).
+Шарп out-of-sample; в скобках разница с коробкой и
+95\% ДИ; \textbf{жирным} --- ДИ не содержит 0.
+
+\textbf{Контекст R (Robust):}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+данные
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedleft
+коробка
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс I
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс D
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс S
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс E
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S\&P100, синт. IC 0.15 (статья) & 2.09 &
+\textbf{2.77 (+0.68 {[}+0.30, +1.05{]})} &
+\textbf{2.87 (+0.77 {[}+0.31, +1.23{]})} & 1.82
+(−0.28 {[}−0.68, +0.10{]}) & 2.28 (+0.18 {[}−0.28,
++0.60{]}) \\
+S\&P100, синт. IC 0.10 & 0.97 & 1.24 (+0.26
+{[}−0.03, +0.56{]}) & 0.99 (+0.02 {[}−0.32,
++0.35{]}) & \textbf{0.42 (−0.56 {[}−0.83,
+−0.27{]})} & \\
+S\&P100, синт. IC 0.05 & −0.26 & \textbf{−0.67
+(−0.42 {[}−0.70, −0.13{]})} & \textbf{−0.88 (−0.63
+{[}−0.94, −0.31{]})} & \textbf{−1.00 (−0.74
+{[}−1.00, −0.45{]})} & \\
+S\&P100, моментум+реверс & −0.16 & \textbf{−0.55
+(−0.39 {[}−0.64, −0.13{]})} & \textbf{−0.53 (−0.37
+{[}−0.65, −0.08{]})} & \textbf{−0.56 (−0.40
+{[}−0.68, −0.11{]})} & \textbf{−0.53 (−0.37
+{[}−0.64, −0.08{]})} \\
+FTSE100, синт. IC 0.15 & 1.71 & \textbf{2.28
+(+0.57 {[}+0.21, +0.95{]})} & 2.03 (+0.31
+{[}−0.11, +0.74{]}) & \textbf{1.20 (−0.51
+{[}−0.89, −0.10{]})} & 1.50 (−0.22 {[}−0.62,
++0.20{]}) \\
+FTSE100, моментум+реверс & 0.20 & 0.33 (+0.13
+{[}−0.17, +0.45{]}) & 0.39 (+0.19 {[}−0.16,
++0.55{]}) & 0.36 (+0.17 {[}−0.21, +0.53{]}) & 0.36
+(+0.17 {[}−0.20, +0.52{]}) \\
+NASDAQ-200, синт. IC 0.15 & 4.48 & \textbf{5.30
+(+0.82 {[}+0.26, +1.39{]})} & 4.65 (+0.17
+{[}−0.55, +0.92{]}) & 3.85 (−0.63 {[}−1.39,
++0.01{]}) & \\
+\end{longtable}
+
+\textbf{Контекст M (Markowitz++):}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+данные
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedleft
+коробка
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс I
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс D
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс S
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс E
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S\&P100, синт. IC 0.15 (статья) & 4.27 & 4.41
+(+0.15 {[}−0.16, +0.45{]}) & 4.18 (−0.09 {[}−0.41,
++0.26{]}) & 4.01 (−0.26 {[}−0.59, +0.08{]}) & 4.07
+(−0.20 {[}−0.53, +0.12{]}) \\
+S\&P100, синт. IC 0.10 & 2.74 & 2.65 (−0.09
+{[}−0.37, +0.19{]}) & 2.78 (+0.05 {[}−0.22,
++0.32{]}) & 2.46 (−0.28 {[}−0.58, +0.05{]}) & \\
+S\&P100, синт. IC 0.05 & 1.14 & 1.18 (+0.04
+{[}−0.23, +0.34{]}) & 1.09 (−0.05 {[}−0.32,
++0.25{]}) & 1.11 (−0.03 {[}−0.30, +0.28{]}) & \\
+S\&P100, моментум+реверс & 0.64 & 0.69 (+0.05
+{[}−0.12, +0.20{]}) & 0.55 (−0.09 {[}−0.29,
++0.10{]}) & 0.59 (−0.05 {[}−0.25, +0.13{]}) & 0.66
+(+0.02 {[}−0.17, +0.20{]}) \\
+FTSE100, синт. IC 0.15 & 3.99 & \textbf{4.46
+(+0.47 {[}+0.19, +0.75{]})} & 4.10 (+0.10
+{[}−0.22, +0.44{]}) & 3.80 (−0.20 {[}−0.52,
++0.08{]}) & 3.92 (−0.08 {[}−0.38, +0.21{]}) \\
+FTSE100, моментум+реверс & 0.58 & 0.53 (−0.05
+{[}−0.22, +0.10{]}) & 0.51 (−0.07 {[}−0.25,
++0.11{]}) & 0.43 (−0.15 {[}−0.33, +0.02{]}) & 0.44
+(−0.14 {[}−0.33, +0.05{]}) \\
+NASDAQ-200, синт. IC 0.15 & 9.59 & 9.70 (+0.11
+{[}−0.45, +0.70{]}) & 9.83 (+0.25 {[}−0.30,
++0.87{]}) & 10.11 (+0.52 {[}−0.06, +1.18{]}) & \\
+\end{longtable}
+
+Форма \texttt{E} не считалась для прогонов с
+компактной сеткой (IC 0.10/0.05, NASDAQ).
+
+\hypertarget{ux432ux440ux435ux43cux44f}{%
+\subsection{5.
+Время}\label{ux432ux440ux435ux43cux44f}}
+
+\textbf{Бэктест, n = 74 (S\&P100), среднее время
+солвера на день, мс} (4 процесса параллельно,
+поэтому только для сравнения между собой):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+коробка
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс I
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс D
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс S
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+эллипс E
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+R & 26 & 50 & 48 & 39 & 36 \\
+M & 32 & 32 & 35 & 111 & 110 \\
+\end{longtable}
+
+\textbf{Масштабирование}
+(\texttt{experiments/scaling.py}, Markowitz++ на
+случайной факторной модели, как табл. 2 статьи;
+Clarabel, с):
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1429}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+n, k
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+μ: коробка
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+μ: эллипс I
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+μ: эллипс D
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+μ: эллипс с факторной Ω
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+μ: эллипс с плотной Ω
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Σ: эллипс (μ коробка)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+100, 10 & 0.008 & 0.008 & 0.009 & 0.007 & 0.019 &
+0.007 \\
+500, 50 & 0.10 & 0.11 & 0.11 & 0.10 & 1.9 &
+0.08 \\
+1000, 50 & 0.22 & 0.22 & 0.24 & 0.22 & 7.2 &
+0.18 \\
+2000, 50 & 0.53 & 0.58 & 0.53 & 0.52 & 31.2 &
+0.46 \\
+2000, 100 & 5.8 & 6.0 & 5.7 & 5.7 & 35.9 & 4.4 \\
+5000, 50 & 2.1 & 1.9 & 2.0 & 7.3 & --- & 1.3 \\
+10000, 100 & 40.1 & 37.8 & 37.6 & 58.6 & --- &
+24.7 \\
+\end{longtable}
+
+(Полная таблица ---
+\texttt{results/tables/scaling.csv}. Для MOSEK
+статья даёт 0.65--0.89 с при n = 10000, Clarabel
+заметно медленнее.)
+
+\hypertarget{ux43cux435ux442ux43eux434ux438ux447ux435ux441ux43aux438ux435-ux43eux433ux43eux432ux43eux440ux43aux438-ux438-ux43dux430ux439ux434ux435ux43dux43dux44bux435-ux43fux440ux43eux431ux43bux435ux43cux44b}{%
+\subsection{6. Методические оговорки и найденные
+проблемы}\label{ux43cux435ux442ux43eux434ux438ux447ux435ux441ux43aux438ux435-ux43eux433ux43eux432ux43eux440ux43aux438-ux438-ux43dux430ux439ux434ux435ux43dux43dux44bux435-ux43fux440ux43eux431ux43bux435ux43cux44b}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Первая версия теории ошибалась в оценке
+  стоимости плотной Ω} («примерно вдвое дороже»;
+  исправлено в \texttt{theory.md}, п. 6): на деле
+  при n = 2000 --- в \textasciitilde60 раз (31 с
+  против 0.5 с), потому что плотная матрица ломает
+  факторную структуру. С диагональной или
+  факторной Ω эллипс стоит столько же, сколько
+  коробка.
+\item
+  Без требования к риску walk-forward по Шарпу
+  выбирает почти кэшевые портфели; поэтому введён
+  порог волатильности ≥ 5\% (аналог ограничений
+  тюнинга в статье). Результаты чувствительны к
+  этому выбору --- при отсутствии порога картина в
+  M на S\&P100 была другой.
+\item
+  NASDAQ-200: синтетический сигнал на волатильных
+  акциях даёт нереалистичные доходности (Шарп
+  \textasciitilde10, оборот \textasciitilde200 при
+  цели 25); интересно только сравнение множеств
+  между собой. Ни спредов, ни ставки для
+  FTSE100/NASDAQ нет: постоянный спред 5 / 10
+  б.п., ставка 0.
+\item
+  Реальный сигнал в первые \textasciitilde1.5 года
+  после начала бэктеста ещё не откалиброван
+  (прогноз 0 → портфель в кэше).
+\item
+  Выживаемость в данных S\&P100 и FTSE100 (как и в
+  статье).
+\end{itemize}
+
+\hypertarget{ux434ux43eux43fux43eux43bux43dux438ux442ux435ux43bux44cux43dux44bux435-ux43fux440ux43eux432ux435ux440ux43aux438}{%
+\subsection{7. Дополнительные
+проверки}\label{ux434ux43eux43fux43eux43bux43dux438ux442ux435ux43bux44cux43dux44bux435-ux43fux440ux43eux432ux435ux440ux43aux438}}
+
+\textbf{Порог риска при walk-forward выборе}
+(\texttt{results/tables/robustness.md}): в
+контексте Robust результаты от порога (0 / 3 / 5 /
+7\%) практически не зависят; в Markowitz++ ---
+зависят сильно (S\&P100, IC 0.15: Шарп эллипса I
+от 3.46 до 5.13 против 4.23--4.30 у коробки).
+Устойчиво при всех порогах только преимущество
+эллипса I на FTSE100 с IC 0.15 (4.36--4.82 против
+3.99).
+
+\textbf{Левередж и \(N_{\rm eff}\) лучших
+конфигураций в Robust:} коробка --- средний
+левередж 0.7--1.5, \(N_{\rm eff}\) 4--7; эллипс
+I/D --- левередж 1.5--2.3, \(N_{\rm eff}\) 16--40
+(таблица там же).
+
+\textbf{Robust + явный лимит левереджа 1.6}
+(проверка гипотезы из п. 8;
+\texttt{results/tables/leverage\_check.md}),
+walk-forward, эллипс I против коробки:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+данные
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Robust: разница {[}95\% ДИ{]}
+\end{minipage} &
+\begin{minipage}[b]{\linewidth}\raggedright
+Robust + L ≤ 1.6: разница {[}95\% ДИ{]}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+S\&P100, IC 0.15 & +0.68 {[}+0.30, +1.05{]} &
++0.85 {[}+0.51, +1.22{]} \\
+S\&P100, IC 0.05 & −0.42 {[}−0.70, −0.13{]} &
+−0.14 {[}−0.51, +0.24{]} \\
+S\&P100, моментум & −0.39 {[}−0.64, −0.13{]} &
+−0.37 {[}−0.62, −0.12{]} \\
+\end{longtable}
+
+Лимит левереджа убирает проигрыш эллипса при
+слабом синтетическом сигнале, но не на реальном
+моментуме.
+
+\hypertarget{ux438ux43dux442ux435ux440ux43fux440ux435ux442ux430ux446ux438ux44f}{%
+\subsection{8.
+Интерпретация}\label{ux438ux43dux442ux435ux440ux43fux440ux435ux442ux430ux446ux438ux44f}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Механизм подтверждён.} Коробка работает
+  как сжатие сигнала (\(\ell_1\)): с ростом
+  радиуса падают левередж и \(N_{\rm eff}\),
+  портфель концентрируется в немногих самых
+  уверенных позициях. Эллипс I/D работает как
+  сжатие ковариации (\(\ell_2\)): \(N_{\rm eff}\)
+  растёт, левередж почти не меняется, пока
+  \(\kappa\) не подходит к порогу «всё в кэш»
+  (\(\kappa^\ast\approx34\) для формы I). Форма S
+  (\(\Omega\propto\Sigma\)) не меняет направление
+  портфеля и лишь снижает экспозицию --- поэтому
+  она бесполезна или вредна.
+\item
+  \textbf{Знак эффекта зависит от силы сигнала (в
+  задаче без лимитов).} При сильном плотном
+  сигнале (синтетика IC 0.15) диверсификация по
+  всем активам выгодна --- эллипс лучше коробки на
+  0.6--0.8 Шарпа (значимо на трёх наборах). При
+  слабом сигнале (IC 0.05, реальный моментум на
+  S\&P100) коробка лучше на \textasciitilde0.4.
+  Проверка с явным лимитом левереджа (п. 7)
+  показывает, что механизмов два: (а) при слабом
+  \emph{плотном} сигнале выигрыш коробки --- это
+  её роль мягкого лимита левереджа (с явным
+  лимитом разница исчезает); (б) на реальном
+  моментуме выигрыш остаётся и с лимитом ---
+  по-видимому, информация сосредоточена в немногих
+  крайних позициях, и \(\ell_1\)-отбор коробки
+  выгоднее \(\ell_2\)-размазывания эллипса (как
+  лассо против риджа при разреженном истинном
+  сигнале). Пункт (б) --- гипотеза, прямо не
+  проверенная.
+\item
+  \textbf{В полном Markowitz++ форма множества ---
+  эффект второго порядка.} Явные лимиты весов,
+  левереджа и оборота уже делают основную
+  регуляризацию; разница между множествами в 6 из
+  7 наборов незначима и неустойчива к деталям
+  подбора \(\kappa\). Это согласуется со статьёй:
+  главный выигрыш даёт сочетание ограничений, а не
+  форма неопределённости.
+\item
+  \textbf{«Статистически честные» множества
+  непригодны.} Совместная гарантия требует
+  \(\kappa\approx\sqrt n\), и с честной оценкой
+  ковариации ошибок портфель уходит в кэш. На
+  практике \(\kappa\) --- гиперпараметр
+  регуляризации, а не квантиль.
+\item
+  \textbf{Эллипс для \(\Sigma\)} --- это ровно
+  сжатие корреляций
+  \(\Sigma+\varrho\operatorname{diag}\Sigma\); при
+  сильном сжатии (\(\varrho\approx1\)) он в Robust
+  заметно лучше коробки по \(\Sigma\) и бесплатен
+  вычислительно.
+\end{enumerate}
+
+\hypertarget{ux432ux44bux432ux43eux434ux44b-ux438-ux43fux440ux430ux43aux442ux438ux447ux435ux441ux43aux438ux435-ux440ux435ux43aux43eux43cux435ux43dux434ux430ux446ux438ux438}{%
+\subsection{9. Выводы и практические
+рекомендации}\label{ux432ux44bux432ux43eux434ux44b-ux438-ux43fux440ux430ux43aux442ux438ux447ux435ux441ux43aux438ux435-ux440ux435ux43aux43eux43cux435ux43dux434ux430ux446ux438ux438}}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Коробка регуляризует среднее, эллипсоид
+  --- ковариацию.} Это разные инструменты, а не
+  «более и менее консервативные» версии одного.
+\item
+  \textbf{Эллипс имеет смысл}, когда в задаче мало
+  других регуляризаторов и сигнал информативен;
+  при слабом сигнале лучше коробка или явный лимит
+  левереджа. В полном Markowitz++ выигрыш от
+  замены коробки на эллипс не доказан (кроме
+  одного набора).
+\item
+  \textbf{Если использовать эллипс:} форма I или
+  D, нормированная к масштабу \(\rho\); \(\kappa\)
+  порядка 4--16 при \(n\approx70\) (выше порога
+  \textasciitilde{}\(\|\mu\|/\rho\) портфель
+  обнуляется); подбирать \(\kappa\) по прошлому с
+  ограничением на риск; никогда не брать
+  \(\Omega\propto\Sigma\); задавать \(\Omega\)
+  диагональной или факторной (плотная --- в 10--60
+  раз дороже).
+\item
+  \textbf{Время:} с диагональной/факторной
+  \(\Omega\) эллипс стоит столько же, сколько
+  коробка; эллипс по \(\Sigma\) даже чуть дешевле.
+\end{itemize}
+
+\textbf{Ограничения:} синтетические прогнозы (как
+в статье) и один простой реальный сигнал;
+выживаемость в данных S\&P100/FTSE100; нет спредов
+и ставки для FTSE100/NASDAQ; NASDAQ --- короткий
+период и нереалистичные доходности; walk-forward
+считает смену параметров бесплатной; Clarabel
+вместо MOSEK; tuned Markowitz++ (годовая
+перенастройка \(\gamma\)) с эллипсом не
+повторялся.
+
+\hypertarget{ux437ux430ux434ux430ux447ux438-ux434ux43bux44f-ux434ux430ux43bux44cux43dux435ux439ux448ux435ux433ux43e-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}{%
+\subsection{10. Задачи для дальнейшего
+исследования}\label{ux437ux430ux434ux430ux447ux438-ux434ux43bux44f-ux434ux430ux43bux44cux43dux435ux439ux448ux435ux433ux43e-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}}
+
+Там, где выводы остались неуверенными,
+сформулированы как задачи: гипотеза → проверка →
+что её подтвердит.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Разреженный против плотного сигнала
+  (почему коробка выигрывает на моментуме).}
+  \emph{Гипотеза:} если полезная информация
+  сосредоточена в немногих активах,
+  \(\ell_1\)-штраф коробки лучше \(\ell_2\)-штрафа
+  эллипса (лассо против риджа). \emph{Проверка:}
+  синтетический сигнал с тем же суммарным IC, но
+  сосредоточенный в \(k\) из \(n\) активов
+  (\(k=5,10,20,n\)); сравнить коробку и эллипс в
+  Robust с лимитом левереджа.
+  \emph{Подтверждение:} преимущество коробки
+  растёт с разреженностью.
+\item
+  \textbf{Комбинированное множество (elastic
+  net).} Сумма множеств
+  \(\mathcal U_{\rm box}+\mathcal U_{\rm ell}\)
+  даёт штраф
+  \(\rho^T|w|+\kappa\|\Omega^{1/2}w\|_2\),
+  пересечение --- инфимальную свёртку штрафов; оба
+  варианта --- SOCP. \emph{Проверка:} сетка
+  \((\rho,\kappa)\), walk-forward. \emph{Вопрос:}
+  доминирует ли комбинация обе формы на всех
+  наборах.
+\item
+  \textbf{Процедура подбора радиуса в
+  Markowitz++.} Выводы там зависят от порога
+  волатильности (п. 7). \emph{Проверка:} критерии
+  отбора как в статье (вол. ≤ 15\%, оборот ≤ 50,
+  левередж ≤ 2), учёт стоимости смены параметров,
+  вложенный walk-forward, разные длины обучающего
+  окна. \emph{Подтверждение устойчивости:} знак
+  разницы не меняется.
+\item
+  \textbf{Нормировка \(\Omega\) и калибровка
+  \(\kappa\).} Сейчас
+  \(\Omega=\rho^2S/(\operatorname{tr}S/n)\) ---
+  соглашение. \emph{Проверка:} адаптивный радиус
+  как доля порога обнуления
+  \(\kappa_t=c\,\|\Omega_t^{-1/2}\tilde\mu_t\|\)
+  (предл. 5), факторная оценка ковариации ошибок
+  прогноза. \emph{Вопрос:} становится ли выбор
+  \(c\) устойчивее выбора \(\kappa\).
+\item
+  \textbf{Tuned Markowitz++ с эллипсом} (ежегодная
+  перенастройка \(\gamma\), как в статье):
+  сохраняется ли незначимость разницы.
+\item
+  \textbf{Теория.} (а) Характеризовать
+  интенсивность сжатия \(\tau\) в предл. 3 при
+  дополнительных ограничениях; (б) условие
+  нулевого портфеля с лимитами весов/левереджа;
+  (в) формальная связь «разреженность сигнала →
+  \(\ell_1\) лучше \(\ell_2\)» для робастного
+  портфеля.
+\item
+  \textbf{Данные и вычисления.} Реальные спреды и
+  ставки для FTSE100/NASDAQ, данные без
+  survivorship bias, несколько реальных сигналов;
+  замеры времени на MOSEK и с факторной \(\Omega\)
+  для формы E.
+\end{enumerate}
+
+\end{document}
