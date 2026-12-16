@@ -1,0 +1,215 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{ac}{HTML}{257DE0}
+\setbeamercolor{frametitle}{fg=ac}
+\setbeamercolor{title}{fg=ac}
+\setbeamercolor{itemize item}{fg=ac}
+\setbeamercolor{block title}{fg=white,bg=ac}
+\setbeamercolor{block body}{bg=ac!7}
+\graphicspath{{../results/figures/}}
+\newcommand{\R}{\mathbf R}
+
+\title{Коробка или эллипсоид?}
+\subtitle{Множества неопределённости прогноза в Markowitz++\\
+\footnotesize по статье Boyd, Johansson, Kahn, Schiele, Schmelzer, \emph{Markowitz Portfolio Construction at Seventy} (2024)}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+\titlepage
+\end{frame}
+
+% 1 --------------------------------------------------------------------------
+\begin{frame}{Вопрос и постановка}
+\begin{itemize}
+\item Markowitz++: $\max\ R^{\rm wc}(w)-\text{издержки}$ при лимитах, риск $\sigma^{\rm wc}(w)\le\sigma^{\rm tar}$.
+\item Прогноз неточен: $\mu^{\rm true}=\mu+\delta$, $\Sigma^{\rm true}=\Sigma+\Delta$. В статье~--- \textbf{коробка}:
+\[
+|\delta_i|\le\rho_i,\qquad |\Delta_{ij}|\le\varrho\,s_is_j .
+\]
+\item Мы рассматриваем \textbf{эллипсоид}:
+\[
+\delta^T\Omega^{-1}\delta\le\kappa^2,\qquad \|D^{-1}\Delta D^{-1}\|_F\le\varrho,\quad D=\operatorname{diag}(s).
+\]
+\item Вопросы: что меняется в теории, на практике (бэктесты), насколько чувствительно к $\kappa$ и $\Omega$, сколько стоит.
+\end{itemize}
+\vfill
+{\footnotesize Данные: S\&P100 (данные статьи, 74 акции, 2006--2023 out-of-sample), FTSE100 (64), NASDAQ-200 (2020--2023).
+Сигналы: синтетический статьи (IC 0.15 / 0.10 / 0.05) и реальный «моментум + реверс» (IC $\approx0.03$).
+Таблица~1 статьи воспроизведена с точностью до десятых.}
+\end{frame}
+
+% 2 --------------------------------------------------------------------------
+\begin{frame}{Теория I: худший случай = двойственная норма}
+\[
+R^{\rm wc}(w)=\min_{\delta\in\mathcal U}(\mu+\delta)^Tw=\mu^Tw-h_{\mathcal U}(w)
+\]
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Коробка}
+\[h(w)=\rho^T|w|\quad(\ell_1)\]
+противник бьёт по всем активам сразу
+\end{block}
+\column{.48\textwidth}
+\begin{block}{Эллипсоид}
+\[h(w)=\kappa\,\|\Omega^{1/2}w\|_2\quad(\ell_2)\]
+у противника «бюджет» ошибок (Коши--Буняковский)
+\end{block}
+\end{columns}
+\medskip
+\begin{itemize}
+\item Ковариация (шар Фробениуса): $(\sigma^{\rm wc})^2=w^T\big(\Sigma+\varrho\operatorname{diag}\Sigma\big)w$~--- \textbf{ровно сжатие корреляций} в $1+\varrho$ раз; у коробки $\sigma^2+\varrho(s^T|w|)^2$.
+\item При $\Omega=\rho^2I$: $\dfrac{\text{штраф коробки}}{\text{штраф эллипса}}=\dfrac{\sqrt{N_{\rm eff}}}{\kappa}$, $N_{\rm eff}=\|w\|_1^2/\|w\|_2^2$:
+эллипс сильнее штрафует концентрацию, слабее~--- диверсификацию.
+\end{itemize}
+\end{frame}
+
+% 3 --------------------------------------------------------------------------
+\begin{frame}{Теория II: что множество делает с портфелем}
+\begin{block}{Эллипсоид = сжатие ковариации}
+Решение робастной задачи совпадает с решением номинальной mean--variance задачи с
+\[
+\Sigma\ \to\ \Sigma+\tau\,\Omega,\qquad w^\star\propto(\Sigma+\tau\Omega)^{-1}\tilde\mu\quad(\text{без прочих лимитов}).
+\]
+$\Omega=I$: ридж; $\Omega=\operatorname{diag}\Sigma$: сжатие корреляций; $\Omega=\Sigma$: \textbf{направление не меняется}~--- «всё или кэш».
+\end{block}
+\begin{block}{Коробка = сжатие среднего (soft-thresholding)}
+$\tilde\mu_i\to\tilde\mu_i-\rho_i\operatorname{sign}w_i$: точные нули, разреженность, мягкий лимит левереджа.
+\end{block}
+\begin{block}{Когда портфель нулевой}
+$w^\star=0\iff\tilde\mu\in\mathcal U$. Эллипс: $\tilde\mu^T\Omega^{-1}\tilde\mu\le\kappa^2$ (тест Хотеллинга на значимость сигнала).
+\end{block}
+\end{frame}
+
+% 4 --------------------------------------------------------------------------
+\begin{frame}{Выбор $\kappa$ и $\Omega$}
+\begin{columns}[T]
+\column{.52\textwidth}
+\small
+\begin{tabular}{lcc}
+\toprule
+принцип & $\kappa$ & $n=74$\\
+\midrule
+вписан в коробку & $1$ & 1\\
+равный объём & $\approx\sqrt{2n/\pi e}$ & 4.3\\
+описан вокруг & $\sqrt n$ & 8.6\\
+совместно 95\% & $\sqrt{\chi^2_n(.95)}$ & 9.8\\
+для портфеля 95\% & $\Phi^{-1}(.95)$ & 1.64\\
+\bottomrule
+\end{tabular}
+\column{.46\textwidth}
+\small
+Нормировка: $\Omega=\rho^2 S/(\operatorname{tr}S/n)$, $\rho=q_{0.2}(|\mu|)$ как в статье.\\[3pt]
+Формы $S$: \textbf{I} (шар), \textbf{D} ($\operatorname{diag}\Sigma$), \textbf{S} ($\Sigma$), \textbf{E} (ковариация ошибок прогноза).
+\end{columns}
+\bigskip
+\begin{itemize}
+\item Совместная гарантия требует $\kappa\approx\sqrt n$, гарантия для одного портфеля~--- $\kappa\approx1$--$2$: совместные множества сильно перестраховываются.
+\item «Честный» статистический эллипс ($\Omega$~= оценка ковариации ошибок, $\kappa=1.64$) почти не торгует: волатильность 0.3\%.
+\end{itemize}
+\end{frame}
+
+% 5 --------------------------------------------------------------------------
+\begin{frame}{Чувствительность к $\kappa$ (S\&P100, сигнал статьи)}
+\centering
+\includegraphics[width=.92\textwidth]{slide_kappa.png}\\
+\footnotesize Коробка с ростом радиуса режет левередж и $N_{\rm eff}$ (до 3--4); эллипсы I/D повышают $N_{\rm eff}$ (до 35--40);
+S ведёт себя как «уход в кэш» (предсказание теории). При $\kappa\ge48$ эллипсы I/D почти целиком в кэше (порог $\kappa^\ast\approx34$).
+\end{frame}
+
+% 6 --------------------------------------------------------------------------
+\begin{frame}{Чувствительность к $\Omega$ и к множеству для $\Sigma$}
+\begin{itemize}
+\item \textbf{Форма $\Omega$ важнее, чем $\kappa$.} I и D ведут себя похоже и лучше всех; S почти всегда хуже коробки
+(в Robust значимо хуже на 4 наборах из 7); E~--- между ними.
+\item \textbf{Нормировка ломает «статистику»:} только нормированные формы дают разумные $\kappa$ ($4$--$16$); ненормированная ковариация ошибок
+($\kappa=\Phi^{-1}(p)$) в Markowitz++ при $p=0.8$ даёт волатильность 1.5\%, при $p=0.95$~--- 0.3\%.
+\item \textbf{$\Sigma$-эллипс} при том же $\varrho$ в $\sim16$ раз мягче коробки (вол.\ 9.0\% у коробки 0.02 $\approx$ 8.7\% у эллипса 0.32);
+при большом $\varrho=1.28$ в Robust Шарп 2.57 против 1.64 (базовый) и 1.99 (лучшая коробка).
+\item Эллипс по $\Sigma$ ничего не стоит: это просто $\Sigma+\varrho\operatorname{diag}\Sigma$.
+\end{itemize}
+\end{frame}
+
+% 7 --------------------------------------------------------------------------
+\begin{frame}{Честное сравнение: подбор радиуса по прошлому}
+\centering
+\includegraphics[width=.9\textwidth]{slide_forest.png}\\
+\footnotesize Каждый год $\kappa$ (или множитель $\rho$) выбирается по Шарпу за 2 прошлых года среди кандидатов с волатильностью $\ge5\%$;
+разница Шарпов out-of-sample, блочный бутстрап. Без порога на риск выигрывают «почти кэшевые» портфели с шумно-высоким Шарпом.
+\end{frame}
+
+% 8 --------------------------------------------------------------------------
+\begin{frame}{Сила сигнала и реальные данные}
+\begin{itemize}
+\item \textbf{Robust (без лимитов):} эллипс I лучше коробки при сильном сигнале
+(+0.68 S\&P100, +0.57 FTSE100, +0.82 NASDAQ), \textbf{хуже} при слабом (IC 0.05: $-0.42$; моментум S\&P100: $-0.39$), FTSE-моментум~--- без разницы.
+\item Механизм: коробка~--- мягкий лимит левереджа и отбор сильнейших сигналов ($\ell_1$), эллипс~--- диверсификация по всем ($\ell_2$).
+Лучшие конфигурации: коробка~--- левередж 0.7--1.5, $N_{\rm eff}$ 4--7; эллипс~--- левередж 1.5--2.3, $N_{\rm eff}$ 16--40.
+\item \textbf{Проверка:} Robust + явный лимит левереджа 1.6: \LEVTEST
+\item \textbf{Markowitz++:} разница в 6 из 7 наборов незначима, а её знак зависит от порога риска при подборе $\kappa$.
+Устойчиво лишь одно: FTSE100, IC 0.15, эллипс I: $+0.47\ [+0.19,+0.75]$.
+\end{itemize}
+\end{frame}
+
+% 9 --------------------------------------------------------------------------
+\begin{frame}{Сколько это стоит}
+\centering\small
+\begin{tabular}{rr|rrrr}
+\toprule
+$n$ & $k$ & коробка & эллипс I/D & эллипс, факторная $\Omega$ & эллипс, плотная $\Omega$\\
+\midrule
+500 & 50 & 0.10 & 0.11 & 0.10 & 1.9\\
+1000 & 50 & 0.22 & 0.22--0.24 & 0.22 & 7.2\\
+2000 & 50 & 0.53 & 0.53--0.58 & 0.52 & 31.2\\
+10000 & 100 & 40.1 & 37.6--37.8 & 58.6 & ---\\
+\bottomrule
+\end{tabular}\\[4pt]
+\footnotesize Markowitz++, Clarabel, секунды на задачу (случайная факторная модель, как табл.~2 статьи).
+\begin{itemize}
+\item Диагональная или факторная $\Omega$~--- столько же, сколько коробка. Плотная $\Omega$ ломает факторную структуру: в 10--60 раз дольше.
+\item На бэктесте ($n=74$) 30--110 мс на день против 26--32 мс у коробки.
+\end{itemize}
+\end{frame}
+
+% 10 -------------------------------------------------------------------------
+\begin{frame}{Выводы и ограничения}
+\begin{block}{Выводы}
+\begin{enumerate}
+\item Коробка регуляризует \emph{среднее} ($\ell_1$, разреженность, левередж), эллипсоид~--- \emph{ковариацию} ($\ell_2$, ридж, диверсификация).
+\item Эллипс полезен, когда других регуляризаторов мало и сигнал информативен; при слабом сигнале выигрывает коробка.
+\item В полном Markowitz++ форма множества~--- эффект второго порядка: лимиты уже делают основную работу.
+\item Если использовать эллипс: форма I или D, нормированная, $\kappa\sim4$--$16$, подбор по прошлому с ограничением риска; никогда $\Omega\propto\Sigma$; $\Omega$ диагональная/факторная.
+\end{enumerate}
+\end{block}
+\footnotesize Ограничения: синтетические прогнозы (как в статье), выживаемость в данных, нет спредов для FTSE/NASDAQ, смена параметров при подборе считается бесплатной, Clarabel вместо MOSEK.
+\end{frame}
+
+% backup ---------------------------------------------------------------------
+\appendix
+\begin{frame}{Запасной: зависимость подбора от порога риска}
+\centering\small
+\begin{tabular}{lcccc}
+\toprule
+Markowitz++, Шарп (коробка / I / D) & порог 0\% & 3\% & 5\% & 7\%\\
+\midrule
+S\&P100, IC 0.15 & 4.23 / 3.46 / 3.59 & 4.23 / 5.13 / 4.74 & 4.27 / 4.41 / 4.18 & 4.30 / 4.57 / 4.37\\
+S\&P100, IC 0.10 & 2.61 / 3.48 / 3.53 & 2.61 / 3.04 / 3.08 & 2.74 / 2.65 / 2.78 & 2.73 / 2.69 / 2.68\\
+FTSE100, IC 0.15 & 3.99 / 4.82 / 4.88 & 3.99 / 4.69 / 4.50 & 3.99 / 4.46 / 4.10 & 3.99 / 4.36 / 4.13\\
+\bottomrule
+\end{tabular}\\[6pt]
+В Robust результаты от порога практически не зависят.
+\end{frame}
+
+\begin{frame}{Запасной: неопределённость ковариации}
+\centering
+\includegraphics[width=.95\textwidth]{sp100_synthetic_cov.png}
+\end{frame}
+
+\end{document}

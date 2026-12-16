@@ -94,6 +94,13 @@ def jobs_for(dataset: str, signal: str, groups: list[str], n: int):
                     for r in [0.15, 0.20]:
                         add(f"{c}_rm_ell_{shape}_k{k:g}_r{r:g}",
                             ell(base, shape, k, risk_annual=r, name=f"{c} ell-{shape} kappa={k:g}, risk target {r:.0%}"))
+    if "levtest" in groups:  # hypothesis check: Robust + explicit leverage limit (context RL)
+        base = ctx["R"].with_(L_tar=1.6)
+        add("RL_nomean", base.with_(name="RL no mean unc.", mean_unc=None))
+        for m in [0.5, 1.0, 2.0, 4.0, 8.0]:
+            add(f"RL_box_m{m:g}", base.with_(name=f"RL box rho x{m:g}", rho_mult=m))
+        for k in [1.0, 4.0, 8.0, 16.0, 32.0]:
+            add(f"RL_ell_I_k{k:g}", ell(base, "I", k, name=f"RL ell-I kappa={k:g}"))
     if "box" in groups:
         for c, base in ctx.items():
             for m in RHO_MULTS:
