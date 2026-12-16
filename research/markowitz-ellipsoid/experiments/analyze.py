@@ -255,7 +255,7 @@ def families_for(df, ctx):
     for sh in "IDSE":
         fam[f"эллипс {sh} (κ)"] = [k for k in df.index if k.startswith(f"{ctx}_ell_{sh}_k")]
     fam["эллипс, любая форма"] = [k for k in df.index if k.startswith(f"{ctx}_ell_")]
-    fam["без неопр. среднего"] = [{"R": "robust_nomean", "M": "mpp_nomean"}[ctx]] + [f"{ctx}_nomean"]
+    fam["без неопр. среднего"] = [{"R": "robust_nomean", "M": "mpp_nomean"}.get(ctx, f"{ctx}_nomean")] + [f"{ctx}_nomean"]
     return {k: v for k, v in fam.items() if v}
 
 
