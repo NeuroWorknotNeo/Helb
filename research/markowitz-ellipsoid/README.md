@@ -11,6 +11,7 @@
 | [`theory.md`](theory.md) | вывод робастных формул для эллипса, сравнение с коробкой, калибровка $\kappa$, структура решений («эллипс = сжатие ковариации, коробка = сжатие среднего»), сложность |
 | [`report.md`](report.md) | результаты экспериментов, чувствительность к $\kappa$ и $\Omega$, реальные данные, время, интерпретация и выводы |
 | [`presentation/slides.pdf`](presentation/slides.pdf) | презентация (Beamer, 10 слайдов + 2 запасных, ~10 минут); исходник `slides.tex`, сборка: `pdflatex slides.tex` дважды |
+| [`pdf/theory.pdf`](pdf/theory.pdf), [`pdf/report.pdf`](pdf/report.pdf) | теория и отчёт в PDF (LaTeX: pandoc + XeLaTeX), сборка — `pdf/build.sh` |
 | `authors_patch/` | минимальный патч к `markowitz.py` авторов (листинг из приложения B статьи) — `ellipsoid.patch` |
 | `mkell/` | код: данные и прогнозы (`data.py`), множества неопределённости и калибровки $\kappa$ (`uncertainty.py`), параметризованные (DPP) политики (`policies.py`), бэктест (`backtest.py`) |
 | `experiments/` | `sweep.py` (все бэктесты), `analyze.py` (таблицы, графики), `scaling.py` (время решения), `runner.py` (параллельный запуск и кэш) |
